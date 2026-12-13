@@ -115,3 +115,20 @@
 06:30:05 INFO Top picks: GKENERGY, CHOLAHLDNG, DHANUKA, ARIES, ABSLAMC, CAMS, ALFREDHE, BLBLIMITED, CHENNPETRO, APTUS
 06:30:05 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 06:30:05 INFO Done in 5s
+11:53:14 INFO === Multibagger Radar 2026-12-13 ===
+11:53:14 INFO NSE universe: 2648
+11:53:15 INFO BSE universe: 5150
+11:53:15 INFO Universe after dedupe: 5281 stocks
+11:53:15 INFO Fetching 0 stale/missing stocks from Screener.in
+11:53:15 INFO Screener fetch done: ok=0 fail=0
+11:53:16 INFO Yahoo prices: 400 tickers to download
+11:53:19 INFO   prices 80/400
+11:53:32 INFO Price series held: 400
+11:53:32 INFO Records: 400 | price series: 400
+11:53:32 INFO Backtest rows 397, multibaggers 102, features used 18
+11:53:33 INFO   train 2017: top-50 hit 12.0% vs base 9.1% (lift 1.32)
+11:53:33 INFO   train 2018: top-50 hit 26.0% vs base 16.9% (lift 1.54)
+11:53:33 INFO   train 2019: top-50 hit 50.0% vs base 38.0% (lift 1.32)
+11:53:33 INFO   test  2020: top-50 hit 64.0% vs base 48.6% (lift 1.32)
+11:53:33 INFO   test  2021: top-50 hit 18.0% vs base 17.9% (lift 1.01)
+11:53:33 INFO Radar: 50 names; out-of-sample hit rate [64.0, 18.0]; done in 0.3 min
