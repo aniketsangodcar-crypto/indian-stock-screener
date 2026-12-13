@@ -13,3 +13,41 @@
 04:34:08 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 04:34:08 INFO Done in 0s
 04:34:24 WARNING LLM call failed (404 Client Error: Not Found for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent); using rule-based reasons
+04:49:11 INFO === Indian Stock Screener run 2026-12-13 ===
+04:49:12 INFO NSE universe: 2648
+04:49:15 INFO BSE universe: 5150
+04:49:15 INFO Universe after dedupe: 5281 stocks
+04:49:15 INFO Fetching 900 stale/missing stocks from Screener.in
+04:50:53 INFO   progress 50/900 (ok=50 fail=0)
+04:52:31 INFO   progress 100/900 (ok=100 fail=0)
+04:54:11 INFO   progress 150/900 (ok=150 fail=0)
+04:55:50 INFO   progress 200/900 (ok=200 fail=0)
+04:57:29 INFO   progress 250/900 (ok=250 fail=0)
+04:59:08 INFO   progress 300/900 (ok=300 fail=0)
+05:00:47 INFO   progress 350/900 (ok=350 fail=0)
+05:02:26 INFO   progress 400/900 (ok=400 fail=0)
+05:04:05 INFO   progress 450/900 (ok=450 fail=0)
+05:05:45 INFO   progress 500/900 (ok=500 fail=0)
+05:07:24 INFO   progress 550/900 (ok=550 fail=0)
+05:09:03 INFO   progress 600/900 (ok=600 fail=0)
+05:10:43 INFO   progress 650/900 (ok=650 fail=0)
+05:12:22 INFO   progress 700/900 (ok=700 fail=0)
+05:14:02 INFO   progress 750/900 (ok=750 fail=0)
+05:15:42 INFO   progress 800/900 (ok=799 fail=1)
+05:17:21 INFO   progress 850/900 (ok=849 fail=1)
+05:19:01 INFO   progress 900/900 (ok=899 fail=1)
+05:19:02 INFO Screener fetch done: ok=899 fail=1
+05:19:03 INFO 4382 stocks not yet cached (picked up in later runs)
+05:19:04 INFO NSE bhavcopy 2026-12-11: 3462 prices
+05:19:05 INFO ASM/GSM symbols: 236
+05:19:06 INFO Screened 899 | Green 0 | Yellow 49 | Red 850 | flagged 62
+05:19:06 INFO   T1_Profitability pass=58
+05:19:06 INFO   T2_Valuation     pass=271
+05:19:06 INFO   T3_Moat          pass=226
+05:19:06 INFO   T4_Growth        pass=215
+05:19:06 INFO   T5_BalanceSheet  pass=545
+05:19:06 INFO   T6_CashFlow      pass=151
+05:19:06 INFO   T7_Safety        pass=558
+05:19:06 INFO Top picks: GKENERGY, CHOLAHLDNG, DHANUKA, ARIES, ABSLAMC, CAMS, ALFREDHE, BLBLIMITED, CHENNPETRO, APTUS
+05:19:06 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+05:19:06 INFO Done in 1795s
