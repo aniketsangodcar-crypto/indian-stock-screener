@@ -150,7 +150,7 @@ def compute_metrics(rec: dict, cfg: dict) -> dict:
     return {
         "Stock Name": rec.get("name"), "Ticker": rec.get("symbol"),
         "Industry": rec.get("industry", ""), "Is Financial": is_financial(rec, cfg),
-        "Mkt Cap": mcap, "Price": price, "P/E": pe, "P/B": pb,
+        "Mkt Cap": mcap, "Price": price, "Change %": rec.get("change_pct"), "P/E": pe, "P/B": pb,
         "ROE": _latest(roe_hist) if roe_hist else rec.get("roe_top"),
         "ROCE": _latest((rec.get("roce_hist") or {}).get("values")) or rec.get("roce_top"),
         "D/E": de, "Promoter Holding": rec.get("promoter_pct"),

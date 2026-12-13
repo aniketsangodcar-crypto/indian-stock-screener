@@ -323,7 +323,7 @@ def load_csv_export(path) -> dict:
 
 # ---------------------------------------------------------------- prices
 def fetch_nse_prices(session=None, max_back=7) -> tuple[dict, str | None]:
-    """Latest NSE bhavcopy close prices {symbol: close}."""
+    """Latest NSE bhavcopy {symbol: (close, previous close)}."""
     session = session or make_session()
     now = datetime.now(IST)
     for back in range(0, max_back + 1):
@@ -337,7 +337,9 @@ def fetch_nse_prices(session=None, max_back=7) -> tuple[dict, str | None]:
             df = pd.read_csv(z.open(z.namelist()[0]))
         df = df[df["SctySrs"].isin(["EQ", "BE", "BZ", "SM", "ST"])]
         log.info("NSE bhavcopy %s: %d prices", d.date(), len(df))
-        return dict(zip(df["TckrSymb"], df["ClsPric"])), str(d.date())
+        prev = df["PrvsClsgPric"] if "PrvsClsgPric" in df else [None] * len(df)
+        return ({s: (c, p) for s, c, p in zip(df["TckrSymb"], df["ClsPric"], prev)},
+                str(d.date()))
     log.warning("NSE bhavcopy unavailable; using cached prices")
     return {}, None
 

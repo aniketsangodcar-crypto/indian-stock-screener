@@ -15,7 +15,7 @@ from common import DISCLAIMER, ROOT
 
 DOCS_DATA = ROOT / "docs" / "data"
 KEEP_DAYS = 60
-COLS = ["Stock Name", "Ticker", "Industry", "Is Financial", "Mkt Cap", "Price", "P/E", "P/B",
+COLS = ["Stock Name", "Ticker", "Industry", "Is Financial", "Mkt Cap", "Price", "Change %", "P/E", "P/B",
         "ROE", "ROE Avg", "ROCE", "D/E", "Promoter Holding", "Sales CAGR", "PAT CAGR",
         "FCF Streak", "Altman Z", "ROA", "NIM", "GNPA", "CAR",
         "T1_Profitability", "T2_Valuation", "T3_Moat", "T4_Growth", "T5_BalanceSheet",

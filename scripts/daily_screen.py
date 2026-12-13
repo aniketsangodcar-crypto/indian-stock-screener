@@ -52,7 +52,9 @@ def gather(cfg, args, log) -> tuple[dict, set]:
         if cfg["data"]["use_nse_bhavcopy"]:
             prices, _ = ds.fetch_nse_prices(session)
             for sym, rec in records.items():
-                px = prices.get(sym)
+                px, prev = prices.get(sym, (None, None))
+                if px and prev:
+                    rec["change_pct"] = (float(px) / float(prev) - 1) * 100
                 if px and rec.get("price"):
                     if rec.get("mcap"):
                         rec["mcap"] = rec["mcap"] * px / rec["price"]
