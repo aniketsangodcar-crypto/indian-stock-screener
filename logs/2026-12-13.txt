@@ -1,1 +1,14 @@
 04:32:10 ERROR No screening output found in /output
+04:34:08 INFO === Indian Stock Screener run 2026-12-13 ===
+04:34:08 INFO DEMO mode: synthetic data, no network
+04:34:08 INFO Screened 47 | Green 2 | Yellow 15 | Red 30 | flagged 1
+04:34:08 INFO   T1_Profitability pass=37
+04:34:08 INFO   T2_Valuation     pass=9
+04:34:08 INFO   T3_Moat          pass=30
+04:34:08 INFO   T4_Growth        pass=19
+04:34:08 INFO   T5_BalanceSheet  pass=18
+04:34:08 INFO   T6_CashFlow      pass=31
+04:34:08 INFO   T7_Safety        pass=44
+04:34:08 INFO Top picks: DEMOSTAR, DEMO013, DEMO012, DEMO019, DEMOPRIC, DEMO007, DEMOBURN, DEMOSLOW, DEMODEBT, DEMO029
+04:34:08 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+04:34:08 INFO Done in 0s
