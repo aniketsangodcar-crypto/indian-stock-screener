@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------
+# Multibagger Radar - settings (runs every 15 days)
+# ------------------------------------------------------------------
+
+run:
+  fetch_budget_minutes: 240      # time allowed for refreshing Screener pages
+  refresh_older_than_days: 14    # refresh every stock not fetched in the last 14 days
+  price_source: yahoo            # monthly closes, split-adjusted
+
+backtest:
+  vintages: [2017, 2018, 2019, 2020, 2021]   # decision dates: 1 July of each year
+  train_vintages: [2017, 2018, 2019]          # model learns from these
+  test_vintages: [2020, 2021]                 # and is judged on these (out of sample)
+  horizon_years: 5
+  target_multiple: 4             # "multibagger" = price up 4x+ within the horizon
+  top_n: 50                      # size of the radar list judged each vintage
+
+gates:                            # hard filters before scoring (applied at every date)
+  min_mcap_cr: 100
+  max_mcap_cr: 10000             # small enough to still multiply
+  min_years_history: 3
+  require_profit: true           # last full-year net profit > 0
+  max_de: 1.5
+
+model:
+  regularisation_C: 0.5          # logistic regression strength (lower = simpler)
+  min_feature_coverage: 0.6      # drop features available for < 60% of stocks
+
+output:
+  radar_size: 50

@@ -193,6 +193,7 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
     rt_h, rt = parse_table(soup.find(id="ratios"))
     shp_node = soup.find(id="quarterly-shp") or soup.find(id="shareholding")
     _, shp = parse_table(shp_node)
+    yshp_h, yshp = parse_table(soup.find(id="yearly-shp"))
 
     top = {}
     for li in soup.select("#top-ratios li"):
@@ -262,6 +263,7 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
         "promoter_pct": next((v for v in reversed(promoters) if v is not None), None)
         if promoters else None,
         "pledge_pct": None,
+        "promoter_hist": {"labels": yshp_h, "values": pick(yshp, "Promoters") or []},
     }
 
 
@@ -282,15 +284,21 @@ def fetch_screener(symbol: str, session, prefer_consolidated=True) -> dict | Non
     return None
 
 
-def refresh_fundamentals(universe, cache, cfg, max_fetch=None, session=None) -> dict:
+def refresh_fundamentals(universe, cache, cfg, max_fetch=None, session=None,
+                         max_age_days=None, deadline=None) -> dict:
+    """deadline: time.time() value after which fetching stops (long radar runs)."""
     dcfg = cfg["data"]
     session = session or make_session()
-    todo = stale_symbols(universe, cache, dcfg["cache_max_age_days"])
+    todo = stale_symbols(universe, cache, max_age_days or dcfg["cache_max_age_days"])
     cap = max_fetch if max_fetch is not None else dcfg["max_fetch_per_run"]
-    todo = todo[:cap]
+    if cap >= 0:
+        todo = todo[:cap]
     log.info("Fetching %d stale/missing stocks from Screener.in", len(todo))
     ok = fail = 0
     for i, sym in enumerate(todo, 1):
+        if deadline and time.time() > deadline:
+            log.info("Fetch time budget used up after %d stocks", i - 1)
+            break
         rec = fetch_screener(sym, session, dcfg["prefer_consolidated"])
         if rec:
             cache[sym] = rec
