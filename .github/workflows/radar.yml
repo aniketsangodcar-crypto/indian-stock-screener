@@ -3,6 +3,8 @@ name: Multibagger Radar
 on:
   schedule:
     - cron: "30 20 1,16 * *"   # 02:00 IST on the 2nd and 17th of each month
+  push:
+    paths: [".github/radar-trigger"]   # edit this file to start a run: "<limit> <budget_min>"
   workflow_dispatch:
     inputs:
       limit:
@@ -55,6 +57,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           ARGS="--limit ${{ inputs.limit || '0' }} --budget-min ${{ inputs.budget_min || '240' }}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            read L B T < .github/radar-trigger
+            ARGS="--limit ${L:-0} --budget-min ${B:-240}"
+            if [ "$T" = "telegram" ]; then ARGS="$ARGS --telegram"; fi
+          fi
           if [ "${{ inputs.demo }}" = "true" ]; then ARGS="--demo"; fi
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.telegram }}" = "true" ]; then ARGS="$ARGS --telegram"; fi
           python scripts/radar.py $ARGS
