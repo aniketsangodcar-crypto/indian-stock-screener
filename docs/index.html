@@ -107,7 +107,8 @@ td.hl{text-align:left;white-space:normal;min-width:240px;max-width:340px;font-si
 .chev{color:var(--ink-3);font-size:14px;transition:transform .15s;display:inline-block}
 .open .chev{transform:rotate(180deg)}
 /* detail */
-.detail>td{background:#f8f7f3;text-align:left;white-space:normal;padding:22px}
+.detail>td{background:#f8f7f3;text-align:left;white-space:normal;padding:0}
+.dw{position:sticky;left:0;padding:22px;box-sizing:border-box}
 .dg{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:28px}
 .dg h4{font:500 10.5px var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
 .tp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -187,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:20px 24px;font-size:12px;color:v
   <section class="about" id="method">
     <div><b>The 7 checks</b>Profit (10-yr ROE &gt; 15%, no year below), Value (P/E &lt; 25, P/B &lt; 3), Moat (ROCE &gt; 18%, steady margins), Growth (3-yr sales &amp; profit &gt; 15%), Debt (D/E &lt; 0.5), Cash (5 yrs positive FCF), Safety (Altman Z &gt; 3, pledge &lt; 20%).</div>
     <div><b>Banks &amp; NBFCs</b>Moat uses ROA &gt; 1.2% and NIM &gt; 3%; Debt uses GNPA &lt; 3% and capital adequacy &gt; 15%. Cash flow doesn't apply to lenders.</div>
-    <div><b>Model target</b>2-year forward EPS × today's P/E (capped at 25), blended with a book-value check. Bear/bull move growth ±5 pts and P/E ±20%. Loss-makers get no target.</div>
+    <div><b>Model target</b>2-year forward EPS × exit P/E. Exit P/E is today's, unless that's above what growth justifies (1.5 × growth %), then it eases half-way. Banks &amp; NBFCs add a book-value check. Bear/bull: growth ±5 pts, P/E ±20%. Loss-makers get no target.</div>
     <div><b>Quality score</b>0–100: 70% from checks passed, 30% from rank on ROCE, P/E and P/B. Red flags: pledge &gt; 20%, auditor exit, related-party &gt; 5%, ASM/GSM list.</div>
   </section>
 </div>
@@ -201,6 +202,8 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const ok=v=>v!=null&&v!==""&&!Number.isNaN(v);
 const num=(v,d=1)=>ok(v)?Number(v).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:d>1?d:0}):"–";
 const rs=(v,d=0)=>ok(v)?"₹"+num(v,d):"–";
+const pc=(v,d=1)=>ok(v)?num(v,d)+"%":"–";
+const dw=()=>Math.max(300,(document.querySelector(".tw")?.clientWidth||900));
 const sg=(v,d=1)=>ok(v)?(v>0?"+":"")+num(v,d)+"%":"–";
 const sector=r=>(r.Industry||"").split(" / ")[0]||"Other";
 const capB=m=>!ok(m)?"":m>=50000?"L":m>=15000?"M":m>=1000?"S":"X";
@@ -287,21 +290,21 @@ function rangeBar(r){
 function detail(r){
   const e=r["From Earnings %"],rr=r["From Rerating %"],tot=Math.abs(e||0)+Math.abs(rr||0)||1;
   const kv=[["Price ₹",num(r.Price,2)],["Day change",sg(r["Change %"],2)],["Mkt cap ₹Cr",num(r["Mkt Cap"],0)],["Sector",esc(sector(r))],
-    ["P/E · P/B",`${num(r["P/E"])} · ${num(r["P/B"])}`],["ROE now · 10y",`${num(r.ROE)}% · ${num(r["ROE Avg"])}%`],["ROCE",num(r.ROCE)+"%"],["D/E",num(r["D/E"],2)],
-    ["Sales · PAT 3y",`${sg(r["Sales CAGR"],0)} · ${sg(r["PAT CAGR"],0)}`],["FCF+ years",num(r["FCF Streak"],0)],["Altman Z",num(r["Altman Z"])],["Promoter",num(r["Promoter Holding"])+"%"]];
-  if(r["Is Financial"])kv.push(["ROA · NIM",`${num(r.ROA)}% · ${num(r.NIM)}%`],["GNPA · CAR",`${num(r.GNPA)}% · ${num(r.CAR)}%`]);
+    ["P/E · P/B",`${num(r["P/E"])} · ${num(r["P/B"])}`],["ROE now · 10y",`${pc(r.ROE)} · ${pc(r["ROE Avg"])}`],["ROCE",pc(r.ROCE)],["D/E",num(r["D/E"],2)],
+    ["Sales · PAT 3y",`${sg(r["Sales CAGR"],0)} · ${sg(r["PAT CAGR"],0)}`],["FCF+ years",num(r["FCF Streak"],0)],["Altman Z",num(r["Altman Z"])],["Promoter",pc(r["Promoter Holding"])]];
+  if(r["Is Financial"])kv.push(["ROA · NIM",`${pc(r.ROA)} · ${pc(r.NIM)}`],["GNPA · CAR",`${pc(r.GNPA)} · ${pc(r.CAR)}`]);
   const lab={PASS:"Pass",FAIL:"Fail",NA:"No data","N/A":"N/A"};
-  return `<tr class="detail"><td colspan="10"><div class="dg">
-   <div><h4>Path to target · 2 years</h4>
-     ${ok(r["Target Price"])?`<div class="tp"><span class="a">CMP ${rs(r.Price,1)}</span><span>→</span><span class="b">${rs(r["Target Price"])}</span><span class="upx ${r["Upside %"]<0?"neg":""}">${sg(r["Upside %"])}</span></div>${rangeBar(r)}
+  return `<tr class="detail"><td colspan="10"><div class="dw" style="width:${dw()}px"><div class="dg">
+   <div><h4>${ok(r["Upside %"])&&r["Upside %"]<0?"Model value · 2 years":"Path to target · 2 years"}</h4>
+     ${ok(r["Target Price"])?`<div class="tp"><span class="a">CMP ${rs(r.Price,1)}</span><span>→</span><span class="b">${rs(r["Target Price"])}</span><span class="upx ${r["Upside %"]<0?"neg":""}">${sg(r["Upside %"])}</span></div>${r["Upside %"]<0?`<p class="small" style="color:var(--warn);margin:6px 0 0">Price is above the model value — expensive on these assumptions</p>`:""}${rangeBar(r)}
      ${ok(e)?`<div class="dec"><i style="width:${Math.abs(e)/tot*100}%;background:var(--green)"></i><i style="width:${Math.abs(rr||0)/tot*100}%;background:${(rr||0)>=0?"#a9d3c1":"#dbb08c"}"></i></div>
-     <div class="small">Earnings growth ${sg(e,0)} · P/E &amp; book anchor ${sg(rr,0)}</div>`:""}
+     <div class="small">Earnings growth ${sg(e,0)} · P/E change${r["Is Financial"]?" &amp; book check":""} ${sg(rr,0)}</div>`:""}
      <div class="kv" style="margin-top:12px"><div><span>Growth assumed</span>${num(r["Growth Used"],0)}%/yr</div><div><span>Exit P/E</span>${num(r["Exit PE"])}</div><div><span>EPS now → 2y</span>${ok(r["P/E"])&&r["P/E"]>0?rs(r.Price/r["P/E"],1):"–"} → ${rs(r["Fwd EPS"],1)}</div></div>`:'<p class="small">No model target — no positive earnings to project.</p>'}
      <div class="path">${esc(r._path||r.Path||"")}</div>
      ${r["Red Flags"]?`<p class="flag">⚑ ${esc(r["Red Flags"])}</p>`:""}</div>
    <div><h4>Numbers behind it</h4><div class="kv">${kv.map(([l,v])=>`<div><span>${l}</span>${v}</div>`).join("")}</div></div>
    <div><h4>Seven checks · ${r["Tests Passed"]}/7</h4><div class="checks">${TESTS.map(([k,l])=>{const v=r[k];return `<div class="chk ${v==="N/A"?"NAp":v}">${l}<b>${lab[v]||v}</b></div>`}).join("")}</div></div>
-  </div></td></tr>`}
+  </div></div></td></tr>`}
 function table(){
   const H=[["#","l"],["Stock","l"],["Price ₹",""],["Change",""],["7-Test",""],["Score",""],["Target ₹",""],["Upside",""],["Key highlights","l"],["",""]];
   $("head").innerHTML=H.map(([h,c])=>`<th class="${c}">${h}</th>`).join("");
@@ -329,6 +332,7 @@ function render(){kpis();opps();table()}
 ["fSector","fCap","fFlag","fFin"].forEach(id=>$(id).onchange=()=>{limit=100;table()});
 $("fSort").onchange=e=>{sort=e.target.value;table()};
 $("q").oninput=()=>{limit=100;table()};
+window.addEventListener("resize",()=>{document.querySelectorAll(".dw").forEach(d=>d.style.width=dw()+"px")});
 $("more").onclick=()=>{limit+=100;table()};
 $("reset").onclick=resetAll;
 $("viewAll").onclick=()=>{resetAll();seg="y";table();$("screener").scrollIntoView({behavior:"smooth"})};

@@ -3,7 +3,9 @@
 Two transparent methods, blended:
   1. Earnings method  : EPS_ttm x (1+g)^n x exit P/E
        g        = min(3y Sales CAGR, 3y PAT CAGR), clamped to [growth_floor, growth_cap]
-       exit P/E = current P/E, capped at the screen's P/E ceiling (no re-rating assumed up)
+       exit P/E = today's P/E; if above the growth-justified P/E (peg_multiple x g),
+                  it moves only part-way back. No upward re-rating in the base case.
+     Financials only: blended with a justified-P/B check (book value matters for lenders).
   2. Justified P/B    : BVPS x (ROE - g_lt) / (cost_of_equity - g_lt), multiple clamped,
                         kept within a band of the earnings value. Loss-makers get no target.
 Bull / bear move growth and exit P/E by fixed steps. Upside is split into the part
@@ -56,15 +58,20 @@ def compute(r: pd.Series, cfg: dict) -> dict:
     bvps = price / pb if _ok(pb) and pb > 0 else None
     growths = [x for x in (r.get("Sales CAGR"), r.get("PAT CAGR")) if _ok(x)]
     g = _clamp(min(growths), t["growth_floor"], t["growth_cap"]) if growths else 0.0
-    cap_pe = cfg["tests"]["valuation"]["pe_max"]
-    exit_pe = min(pe, max(cap_pe, t["exit_pe_floor"])) if _ok(pe) and pe > 0 else None
+    # Exit P/E: keep today's P/E unless it is above what the growth rate justifies
+    # (PEG-style: peg_multiple x growth, within [justified_pe_min, justified_pe_max]);
+    # then assume it moves only part of the way back (pe_revert_share).
+    just_pe = _clamp(t["peg_multiple"] * max(g, 0), t["justified_pe_min"], t["justified_pe_max"])
+    exit_pe = None
+    if _ok(pe) and pe > 0:
+        exit_pe = pe - t["pe_revert_share"] * (pe - just_pe) if pe > just_pe else pe
     roe = r.get("ROE Avg") if _ok(r.get("ROE Avg")) else r.get("ROE")
 
     def blend(g_, pe_):
         ev, fwd = _earnings_value(eps, g_, pe_, n)
         pv = _pb_value(bvps, roe, cfg)
         w_pb = t["pb_weight_financials"] if r.get("Is Financial") else t["pb_weight"]
-        if ev and pv:
+        if ev and pv and w_pb > 0:
             lo, hi = t["pb_band"]
             pv = _clamp(pv, lo * ev, hi * ev)   # book value checks earnings, never drives alone
             return (1 - w_pb) * ev + w_pb * pv, fwd
@@ -88,11 +95,16 @@ def compute(r: pd.Series, cfg: dict) -> dict:
     if eps:
         bits.append(f"Needs profit growth of ~{g:.0f}%/yr for {yr} (EPS ₹{eps:.1f} → ₹{fwd:.1f})")
         if exit_pe and _ok(pe) and exit_pe < pe - 0.5:
-            bits.append(f"assumes P/E cools from {pe:.1f} to {exit_pe:.1f}")
+            bits.append(f"assumes P/E eases from {pe:.1f} to {exit_pe:.1f} "
+                        f"(part-way to the ~{just_pe:.0f} its growth justifies)")
         else:
             bits.append(f"at today's P/E of {exit_pe:.1f}")
-        if rerate is not None and abs(rerate) >= 3:
-            bits.append(f"book-value anchor {'adds' if rerate > 0 else 'trims'} {abs(rerate):.0f}%")
+        if r.get("Is Financial") and rerate is not None and abs(rerate) >= 3:
+            bits.append(f"book-value check {'adds' if rerate > 0 else 'trims'} {abs(rerate):.0f}%")
+        if upside < 0:
+            bits.append(f"price already sits {abs(upside):.0f}% above this model value, "
+                        "so the case rests on growth beating "
+                        f"{g:.0f}%/yr or the P/E holding up")
     failed = [c.split("_")[1] for c in ("T1_Profitability", "T2_Valuation", "T3_Moat", "T4_Growth",
                                         "T5_BalanceSheet", "T6_CashFlow", "T7_Safety")
               if r.get(c) in ("FAIL", "NA")]

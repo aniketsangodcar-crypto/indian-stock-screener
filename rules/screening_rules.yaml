@@ -88,13 +88,16 @@ target:                          # model target price (mechanical estimate, not 
   horizon_years: 2
   growth_cap: 25                 # max growth assumed per year (%)
   growth_floor: -10
-  exit_pe_floor: 8
+  peg_multiple: 1.5              # growth-justified P/E = 1.5 x growth %
+  justified_pe_min: 12
+  justified_pe_max: 40
+  pe_revert_share: 0.5           # expensive stocks move half-way to that P/E over the horizon
   cost_of_equity: 13             # % (India large/mid-cap rough figure)
   long_term_growth: 6            # % used in justified P/B
   pb_mult_min: 0.5
   pb_mult_max: 3                 # same as the screen's P/B ceiling
   pb_band: [0.7, 1.5]            # book-value value kept within 0.7x-1.5x of the earnings value
-  pb_weight: 0.3                 # weight of the P/B method for non-financials
+  pb_weight: 0.0                 # non-financials: earnings only (book value misleads for asset-light firms)
   pb_weight_financials: 0.7      # lenders are valued more on book
   scenario_growth_step: 5        # bull/bear: growth +/- this many points
   scenario_pe_step: 0.2          # bull/bear: exit P/E +/- 20%

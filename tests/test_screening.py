@@ -103,9 +103,12 @@ def test_target_price_math():
     r = pd.Series({"Price": 100.0, "P/E": 20.0, "P/B": 2.0, "Sales CAGR": 12.0, "PAT CAGR": 10.0,
                    "ROE Avg": 13.0, "ROE": 13.0, "Is Financial": False, "Red Flags": ""})
     t = compute(r, CFG)
-    # EPS 5 -> 5*1.1^2 = 6.05; x P/E 20 = 121; book value check 50*1.0=50 -> clamped to 0.7*121
+    # EPS 5 -> 5*1.1^2 = 6.05. Growth-justified P/E = max(1.5*10, 12) = 15; P/E 20 is above it,
+    # so exit P/E moves half-way: 17.5. Non-financial -> earnings only: 6.05*17.5
     assert round(t["Fwd EPS"], 2) == 6.05 and t["Growth Used"] == 10.0
-    assert round(t["Target Price"], 1) == round(0.7 * 121 + 0.3 * 0.7 * 121, 1)
+    assert t["Exit PE"] == 17.5 and round(t["Target Price"], 2) == round(6.05 * 17.5, 2)
+    cheap = compute(pd.Series({**r.to_dict(), "P/E": 10.0, "Price": 100.0}), CFG)
+    assert cheap["Exit PE"] == 10.0 and cheap["Upside %"] > 0   # cheap + growing -> positive
     assert t["Target Bear"] < t["Target Price"] < t["Target Bull"]
     loss = compute(pd.Series({"Price": 50.0, "P/E": None, "P/B": 1.0}), CFG)
     assert loss["Target Price"] is None and "No model target" in loss["Path"]
