@@ -51,9 +51,9 @@ def _call(cfg: dict, key: str, prompt: str) -> str:
 
 def one_liners(picks: list[dict], cfg: dict, fallback) -> dict[str, str]:
     reasons = {p["Ticker"]: fallback(p) for p in picks}
-    key = os.getenv("GPT_API_KEY", "").strip()
+    key = (os.getenv("GEMINI_API_KEY") or os.getenv("GPT_API_KEY") or "").strip()
     if not key or not picks:
-        log.info("No GPT_API_KEY; using rule-based reasons")
+        log.info("No GEMINI_API_KEY; using rule-based reasons")
         return reasons
     fields = ["Ticker", "Stock Name", "Tests Passed", "P/E", "P/B", "ROE Avg",
               "ROCE", "D/E", "Sales CAGR", "PAT CAGR", "Is Financial", "ROA"]

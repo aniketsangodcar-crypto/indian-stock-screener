@@ -41,7 +41,7 @@ streamlit run app/streamlit_app.py                      # UI
 pytest -q                                               # tests
 ```
 
-For local Sheets/Telegram, put `google-service-account.json` in the repo root (git-ignored) and export `GSHEET_ID`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `GPT_API_KEY`.
+For local Sheets/Telegram, put `google-service-account.json` in the repo root (git-ignored) and export `GSHEET_ID`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `GEMINI_API_KEY`.
 
 ## Setup
 
@@ -73,7 +73,7 @@ Repo → **Settings → Secrets and variables → Actions → New repository sec
 | `GSHEET_ID` | Sheet ID from step 1 |
 | `TELEGRAM_BOT_TOKEN` | From @BotFather |
 | `TELEGRAM_CHAT_ID` | `@channel` or `-100…` |
-| `GPT_API_KEY` | Gemini or Groq key |
+| `GEMINI_API_KEY` | Gemini key (a Groq `gsk_` key also works here) |
 
 Then **Settings → Actions → General → Workflow permissions → Read and write** (lets the job commit `output/` and `logs/`).
 

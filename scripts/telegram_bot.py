@@ -3,7 +3,7 @@
 Usage:
   python scripts/telegram_bot.py            # today's picks (falls back to latest)
   python scripts/telegram_bot.py --dry-run  # print instead of sending
-Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GPT_API_KEY (optional)
+Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GEMINI_API_KEY (optional)
 """
 from __future__ import annotations
 
