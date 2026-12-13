@@ -53,3 +53,23 @@
 05:19:06 INFO Done in 1795s
 05:19:54 INFO LLM reasons received for 10 stocks
 05:19:55 INFO Telegram message sent (10 picks)
+05:31:09 INFO === Indian Stock Screener run 2026-12-13 ===
+05:31:09 INFO NSE universe: 2648
+05:31:11 INFO BSE universe: 5150
+05:31:11 INFO Universe after dedupe: 5281 stocks
+05:31:11 INFO Fetching 0 stale/missing stocks from Screener.in
+05:31:11 INFO Screener fetch done: ok=0 fail=0
+05:31:11 INFO 4382 stocks not yet cached (picked up in later runs)
+05:31:12 INFO NSE bhavcopy 2026-12-11: 3462 prices
+05:31:13 INFO ASM/GSM symbols: 236
+05:31:13 INFO Screened 899 | Green 0 | Yellow 49 | Red 850 | flagged 62
+05:31:13 INFO   T1_Profitability pass=58
+05:31:13 INFO   T2_Valuation     pass=271
+05:31:13 INFO   T3_Moat          pass=226
+05:31:13 INFO   T4_Growth        pass=215
+05:31:13 INFO   T5_BalanceSheet  pass=545
+05:31:13 INFO   T6_CashFlow      pass=151
+05:31:13 INFO   T7_Safety        pass=558
+05:31:13 INFO Top picks: GKENERGY, CHOLAHLDNG, DHANUKA, ARIES, ABSLAMC, CAMS, ALFREDHE, BLBLIMITED, CHENNPETRO, APTUS
+05:31:14 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+05:31:14 INFO Done in 5s

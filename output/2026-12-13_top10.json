@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "generated_at": "2026-12-13T10:49:06+05:30",
+  "generated_at": "2026-12-13T11:01:13+05:30",
   "universe_screened": 899,
   "demo": false,
   "disclaimer": "Educational content only. Not SEBI-registered investment advice. Do your own research before investing.",
@@ -45,7 +45,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.8042654448
+      "Score": 0.8042654448,
+      "Target Price": 141.475,
+      "Upside %": 58.178667263,
+      "Target Bull": 170.619024,
+      "Target Bear": 115.774416,
+      "Growth Used": 25.0,
+      "Exit PE": 7.9220549159,
+      "Fwd EPS": 17.640625,
+      "From Earnings %": 56.25,
+      "From Rerating %": 1.2343470483,
+      "Path": "Needs profit growth of ~25%/yr for 2 years (EPS \u20b911.3 \u2192 \u20b917.6); at today's P/E of 7.9. Watch: CashFlow."
     },
     {
       "Stock Name": "Cholamandalam Financial Holdings Ltd",
@@ -87,7 +97,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.7613895311
+      "Score": 0.7613895311,
+      "Target Price": 2581.4967973633,
+      "Upside %": 81.5398591676,
+      "Target Bull": 2780.0132018382,
+      "Target Bear": 2210.5761355012,
+      "Growth Used": 24.9750840018,
+      "Exit PE": 9.6701802108,
+      "Fwd EPS": 229.6740366908,
+      "From Earnings %": 56.1877162127,
+      "From Rerating %": 16.2318417669,
+      "Path": "Needs profit growth of ~25%/yr for 2 years (EPS \u20b9147.1 \u2192 \u20b9229.7); at today's P/E of 9.7; book-value anchor adds 16%. Watch: BalanceSheet."
     },
     {
       "Stock Name": "Dhanuka Agritech Ltd",
@@ -129,7 +149,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.6985168278
+      "Score": 0.6985168278,
+      "Target Price": 986.9364066247,
+      "Upside %": 9.63523735,
+      "Target Bull": 1210.3027748869,
+      "Target Bear": 793.4178650658,
+      "Growth Used": 5.9174417716,
+      "Exit PE": 13.3,
+      "Fwd EPS": 75.9315618435,
+      "From Earnings %": 12.1850447144,
+      "From Rerating %": -2.2728585355,
+      "Path": "Needs profit growth of ~6%/yr for 2 years (EPS \u20b967.7 \u2192 \u20b975.9); at today's P/E of 13.3. Watch: Growth."
     },
     {
       "Stock Name": "Aries Agro Ltd",
@@ -171,7 +201,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.6838020867
+      "Score": 0.6838020867,
+      "Target Price": 687.7372800863,
+      "Upside %": 22.8102285868,
+      "Target Bull": 897.8542372418,
+      "Target Bear": 503.8485566435,
+      "Growth Used": 16.170691291,
+      "Exit PE": 13.7355898945,
+      "Fwd EPS": 55.0216815328,
+      "From Earnings %": 34.9562951504,
+      "From Rerating %": -9.0,
+      "Path": "Needs profit growth of ~16%/yr for 2 years (EPS \u20b940.8 \u2192 \u20b955.0); at today's P/E of 13.7; book-value anchor trims 9%. Watch: Profitability."
     },
     {
       "Stock Name": "Aditya Birla Sun Life AMC Ltd",
@@ -213,7 +253,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.5040335413
+      "Score": 0.5040335413,
+      "Target Price": 1028.9151204244,
+      "Upside %": 14.911226315,
+      "Target Bull": 1344.3183459205,
+      "Target Bear": 753.1596120654,
+      "Growth Used": 15.0810246877,
+      "Exit PE": 25.0,
+      "Fwd EPS": 45.2270382604,
+      "From Earnings %": 32.4364224317,
+      "From Rerating %": -13.2329126647,
+      "Path": "Needs profit growth of ~15%/yr for 2 years (EPS \u20b934.1 \u2192 \u20b945.2); assumes P/E cools from 26.2 to 25.0; book-value anchor trims 13%. Watch: Valuation."
     },
     {
       "Stock Name": "Computer Age Management Services Ltd",
@@ -255,7 +305,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 6,
       "Final Status": "Yellow",
-      "Score": 0.4550026771
+      "Score": 0.4550026771,
+      "Target Price": 630.8973252653,
+      "Upside %": -13.3620811226,
+      "Target Bull": 823.7664313544,
+      "Target Bear": 462.1345195216,
+      "Growth Used": 15.9696408337,
+      "Exit PE": 25.0,
+      "Fwd EPS": 27.7317505611,
+      "From Earnings %": 34.4895759511,
+      "From Rerating %": -35.5801977479,
+      "Path": "Needs profit growth of ~16%/yr for 2 years (EPS \u20b920.6 \u2192 \u20b927.7); assumes P/E cools from 35.3 to 25.0; book-value anchor trims 36%. Watch: Valuation."
     },
     {
       "Stock Name": "Alfred Herbert (India) Ltd",
@@ -297,7 +357,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 5,
       "Final Status": "Yellow",
-      "Score": 0.9624523585
+      "Score": 0.9624523585,
+      "Target Price": 5491.7578125,
+      "Upside %": 110.9375,
+      "Target Bull": 7127.8623,
+      "Target Bear": 4048.9632,
+      "Growth Used": 25.0,
+      "Exit PE": 6.9830753963,
+      "Fwd EPS": 582.546875,
+      "From Earnings %": 56.25,
+      "From Rerating %": 35.0,
+      "Path": "Needs profit growth of ~25%/yr for 2 years (EPS \u20b9372.8 \u2192 \u20b9582.5); at today's P/E of 7.0; book-value anchor adds 35%. Watch: Profitability, BalanceSheet."
     },
     {
       "Stock Name": "BLB Ltd",
@@ -339,7 +409,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 5,
       "Final Status": "Yellow",
-      "Score": 0.9441812332
+      "Score": 0.9441812332,
+      "Target Price": 17.2223464198,
+      "Upside %": 24.709242721,
+      "Target Bull": 22.4699244002,
+      "Target Bear": 13.6423639011,
+      "Growth Used": 17.0654192617,
+      "Exit PE": 3.4873737374,
+      "Fwd EPS": 5.4269077052,
+      "From Earnings %": 37.0431238692,
+      "From Rerating %": -9.0,
+      "Path": "Needs profit growth of ~17%/yr for 2 years (EPS \u20b94.0 \u2192 \u20b95.4); at today's P/E of 3.5; book-value anchor trims 9%. Watch: Profitability, CashFlow."
     },
     {
       "Stock Name": "Chennai Petroleum Corporation Ltd",
@@ -381,7 +461,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 5,
       "Final Status": "Yellow",
-      "Score": 0.8648953013
+      "Score": 0.8648953013,
+      "Target Price": 1191.2288915237,
+      "Upside %": 1.3984415665,
+      "Target Bull": 1477.499797882,
+      "Target Bear": 854.1962673005,
+      "Growth Used": -6.0997561856,
+      "Exit PE": 3.0681640115,
+      "Fwd EPS": 337.6127241376,
+      "From Earnings %": -11.827442116,
+      "From Rerating %": 15.0,
+      "Path": "Needs profit growth of ~-6%/yr for 2 years (EPS \u20b9382.9 \u2192 \u20b9337.6); at today's P/E of 3.1; book-value anchor adds 15%. Watch: Profitability, Growth."
     },
     {
       "Stock Name": "Aptus Value Housing Finance India Ltd",
@@ -423,7 +513,17 @@
       "T7_Safety": "PASS",
       "Tests Passed": 5,
       "Final Status": "Yellow",
-      "Score": 0.8359678777
+      "Score": 0.8359678777,
+      "Target Price": 204.0117185584,
+      "Upside %": 20.1128752184,
+      "Target Bull": 265.0709316681,
+      "Target Bear": 164.705116488,
+      "Growth Used": 23.3051556913,
+      "Exit PE": 8.2934570312,
+      "Fwd EPS": 31.1381225883,
+      "From Earnings %": 52.0416142005,
+      "From Rerating %": -21.0,
+      "Path": "Needs profit growth of ~23%/yr for 2 years (EPS \u20b920.5 \u2192 \u20b931.1); at today's P/E of 8.3; book-value anchor trims 21%. Watch: Profitability, BalanceSheet."
     }
   ]
 }
