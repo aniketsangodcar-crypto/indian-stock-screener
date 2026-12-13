@@ -76,7 +76,6 @@ td.tr{text-align:left;min-width:260px}
 .tag.t{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
 .wrow{display:grid;grid-template-columns:170px 1fr 54px;gap:10px;align-items:center;padding:7px 18px;font-size:13px}
 .wbar{position:relative;height:10px;background:var(--paper-2);border-radius:5px}
-.wbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line-2)}
 .wbar i{position:absolute;top:0;height:100%;border-radius:5px}
 .segs{display:flex;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .seg{height:32px;border-radius:8px;border:1px solid var(--line-2);background:var(--card);font:600 12.5px var(--f-body);padding:0 12px;cursor:pointer}
@@ -123,7 +122,7 @@ footer{border-top:1px solid var(--line);padding:20px 24px;font-size:12px;color:v
       <div id="vintages"></div>
     </section>
     <section class="panel">
-      <div class="ph"><h3>⚖️ What the model learned</h3><p>Weight of each trait. Right (green) = more of it came before multibaggers; left = less of it did.</p></div>
+      <div class="ph"><h3>⚖️ What the model learned</h3><p>Traits that came before multibaggers, strongest first. Longer bar = more weight in the score.</p></div>
       <div id="weights" style="padding:8px 0 12px"></div>
     </section>
   </div>
@@ -202,8 +201,8 @@ function backtest(){
 }
 function weights(){
   const W=D.weights,mx=Math.max(...W.map(w=>Math.abs(w.weight)),0.01);
-  $("weights").innerHTML=W.map(w=>{const p=Math.abs(w.weight)/mx*50;const pos=w.weight>=0;
-    return `<div class="wrow"><div>${esc(w.label)}</div><div class="wbar"><i style="${pos?`left:50%;width:${p}%;background:var(--green)`:`right:50%;width:${p}%;background:#dbb08c`}"></i></div><div class="small" style="text-align:right">${(w.weight>0?"+":"")+num(w.weight,2)}</div></div>`}).join("");
+  $("weights").innerHTML=W.map(w=>{const p=Math.abs(w.weight)/mx*100;
+    return `<div class="wrow"><div>${esc(w.label)}</div><div class="wbar"><i style="left:0;width:${p}%;background:var(--green)"></i></div><div class="small" style="text-align:right">${num(Math.abs(w.weight),2)}</div></div>`}).join("");
 }
 function past(){
   const P=D.backtest.past_picks;if(!P.length)return;pastV=pastV??P[P.length-1].vintage;

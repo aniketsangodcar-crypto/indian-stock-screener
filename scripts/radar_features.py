@@ -7,27 +7,27 @@ import re
 
 import numpy as np
 
-FEATURES = {  # name: (label shown on the page, higher-is-better hint for reasons)
-    "log_mcap": ("Small size", -1),
-    "earn_yield": ("Cheap on earnings", 1),
-    "pb": ("Price to book", -1),
-    "roce": ("ROCE", 1),
-    "roce_chg3": ("ROCE rising", 1),
-    "roe": ("ROE", 1),
-    "sales_cagr3": ("Sales growth", 1),
-    "pat_cagr3": ("Profit growth", 1),
-    "sales_accel": ("Growth speeding up", 1),
-    "opm": ("Operating margin", 1),
-    "opm_chg3": ("Margins widening", 1),
-    "de": ("Debt / equity", -1),
-    "cfo_pat3": ("Cash backs profit", 1),
-    "fcf_pos3": ("Free cash flow", 1),
-    "dilution3": ("Share dilution", -1),
-    "promoter": ("Promoter stake", 1),
-    "asset_turn": ("Asset turnover", 1),
-    "int_cover": ("Interest cover", 1),
-    "peg_inv": ("Growth for the price", 1),
-    "mom12": ("12-month momentum", 1),
+FEATURES = {  # name: (label when the stock ranks high on it, label when it ranks low)
+    "log_mcap": ("Larger company", "Small company"),
+    "earn_yield": ("Cheap on earnings", "Expensive on earnings"),
+    "pb": ("High price to book", "Low price to book"),
+    "roce": ("High ROCE", "Low ROCE"),
+    "roce_chg3": ("ROCE rising", "ROCE falling"),
+    "roe": ("High ROE", "Low ROE"),
+    "sales_cagr3": ("Fast sales growth", "Slow sales growth"),
+    "pat_cagr3": ("Fast profit growth", "Slow profit growth"),
+    "sales_accel": ("Growth speeding up", "Growth slowing"),
+    "opm": ("High margins", "Thin margins"),
+    "opm_chg3": ("Margins widening", "Margins shrinking"),
+    "de": ("High debt", "Low debt"),
+    "cfo_pat3": ("Cash backs profit", "Profit not turning to cash"),
+    "fcf_pos3": ("Positive free cash flow", "Reinvesting heavily"),
+    "dilution3": ("Issuing shares", "No share dilution"),
+    "promoter": ("High promoter stake", "Low promoter stake"),
+    "asset_turn": ("High asset turnover", "Asset-heavy"),
+    "int_cover": ("Strong interest cover", "Uses debt"),
+    "peg_inv": ("Growth cheap for its P/E", "Growth pricey for its P/E"),
+    "mom12": ("Strong 12-month momentum", "Weak 12-month momentum"),
 }
 
 

@@ -141,11 +141,18 @@ def evaluate(df, top_n):
     return out
 
 
+def _describe(c, row):
+    hi, lo = FEATURES[c]
+    return hi if row[c + "_r"] >= 0.5 else lo
+
+
 def reasons(row, coefs, cols, k=3):
+    """Traits pushing the score up (strengths) and down (watch), worded by where the stock sits."""
     contrib = {c: coefs[c] * (row[c + "_r"] - 0.5) for c in cols}
     best = sorted(contrib, key=contrib.get, reverse=True)[:k]
     weak = sorted(contrib, key=contrib.get)[:2]
-    return [FEATURES[c][0] for c in best if contrib[c] > 0], [FEATURES[c][0] for c in weak if contrib[c] < 0]
+    return ([_describe(c, row) for c in best if contrib[c] > 0],
+            [_describe(c, row) for c in weak if contrib[c] < 0])
 
 
 # ---------------------------------------------------------------- main
@@ -252,7 +259,8 @@ def main(argv=None) -> int:
         "universe": {"records": len(records), "passed_gates_today": int(len(live)),
                      "backtest_rows": int(len(hist)), "multibaggers_in_history": int(hist["label"].sum())},
         "backtest": {"train": ev_train, "test": ev_test, "past_picks": past},
-        "weights": sorted([{"feature": c, "label": FEATURES[c][0], "weight": round(float(w), 3),
+        "weights": sorted([{"feature": c, "label": FEATURES[c][0] if w >= 0 else FEATURES[c][1],
+                            "weight": round(float(w), 3),
                             "coverage": round(coverage[c] * 100)} for c, w in coefs.items()],
                           key=lambda x: -abs(x["weight"])),
         "radar": radar,
