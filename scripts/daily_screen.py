@@ -5,7 +5,7 @@
   python scripts/daily_screen.py --limit 50      # quick test on 50 stocks
   python scripts/daily_screen.py --send-telegram # also send Telegram now
 
-Outputs: output/{date}_results.csv, output/{date}_top10.json, logs/{date}.txt,
+Outputs: output/{date}_results.csv, output/{date}_top10.json, docs/data/*.json (dashboard), logs/{date}.txt,
 and a Google Sheet tab when GOOGLE_CREDENTIALS + GSHEET_ID are set.
 """
 from __future__ import annotations
@@ -113,6 +113,9 @@ def main(argv=None) -> int:
                "universe_screened": len(df), "demo": args.demo, "disclaimer": DISCLAIMER,
                "picks": json.loads(picks.to_json(orient="records"))}
     (OUTPUT_DIR / f"{date}_top10.json").write_text(json.dumps(payload, indent=2))
+    import dashboard_data
+    dashboard_data.write(df, picks, date, {
+        "generated_at": payload["generated_at"], "universe_screened": len(df), "demo": args.demo})
 
     counts = df["Final Status"].value_counts().to_dict()
     log.info("Screened %d | Green %d | Yellow %d | Red %d | flagged %d",

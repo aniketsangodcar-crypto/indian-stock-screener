@@ -73,6 +73,11 @@ def main(argv=None) -> int:
         return 1
     picks = payload["picks"]
     reasons = one_liners(picks, cfg, reason_fallback)
+    try:
+        import dashboard_data
+        dashboard_data.add_reasons(data_date, reasons)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Could not add reasons to dashboard: %s", e)
     text = build_message(a.date, data_date, picks, reasons)
 
     if a.dry_run or not os.getenv("TELEGRAM_BOT_TOKEN") or not os.getenv("TELEGRAM_CHAT_ID"):

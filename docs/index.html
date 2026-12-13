@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indian Stock Screener</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--mute:#8b949e;
+--green:#2ea043;--green-bg:rgba(46,160,67,.15);--yellow:#d29922;--yellow-bg:rgba(210,153,34,.15);
+--red:#f85149;--red-bg:rgba(248,81,73,.12);--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 16px 8px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}
+.sub{color:var(--mute);font-size:12px}
+main{max-width:1300px;margin:auto;padding:0 16px 40px}
+select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.demo{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi b{display:block;font-size:24px}
+.kpi small{color:var(--mute)}
+h2{font-size:15px;margin:18px 0 10px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pick{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px;cursor:pointer}
+.pick.Yellow{border-left-color:var(--yellow)}
+.pick .n{color:var(--mute);font-size:12px}
+.pick .t{font-weight:600}
+.pick .r{color:var(--mute);font-size:12.5px;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip.on{border-color:var(--blue);color:var(--blue)}
+label.ck{color:var(--mute);font-size:13px;display:flex;gap:5px;align-items:center}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tr.Green td:first-child{box-shadow:inset 4px 0 var(--green)}
+tr.Yellow td:first-child{box-shadow:inset 4px 0 var(--yellow)}
+tr.Red td:first-child{box-shadow:inset 4px 0 var(--red)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#1c2129}
+.name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.tk{color:var(--mute);font-size:12px}
+.dots{display:inline-flex;gap:3px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dot.PASS{background:var(--green)}.dot.FAIL{background:var(--red)}.dot.NA{background:#555;outline:1px dashed var(--mute)}.dot.NAp{background:var(--blue)}
+.st{font-weight:600}.st.Green{color:var(--green)}.st.Yellow{color:var(--yellow)}.st.Red{color:var(--red)}
+.flag{color:var(--red);font-size:12px}
+.detail td{background:#0f141a;text-align:left;white-space:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;font-size:13px}
+.grid span{color:var(--mute)}
+.legend{color:var(--mute);font-size:12px;margin:8px 0}
+.more{margin:12px auto;display:block}
+footer{color:var(--mute);font-size:12px;text-align:center;padding:20px;border-top:1px solid var(--line);max-width:1300px;margin:auto}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🇮🇳 Indian Stock Screener</h1>
+    <div class="sub">7-test quality &amp; value screen · NSE + BSE · <span id="gen"></span> <span id="demo"></span></div>
+  </div>
+  <select id="date" aria-label="Screening date"></select>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>⭐ Top value picks</h2>
+  <div class="picks" id="picks"></div>
+
+  <h2>All results</h2>
+  <div class="filters">
+    <button class="chip on" data-s="Green">🟢 Green</button>
+    <button class="chip on" data-s="Yellow">🟡 Yellow</button>
+    <button class="chip" data-s="Red">🔴 Red</button>
+    <label class="ck"><input type="checkbox" id="hideFlag"> Hide red-flagged</label>
+    <label class="ck"><input type="checkbox" id="finOnly"> Banks/NBFCs only</label>
+    <input id="q" type="search" placeholder="Search name or ticker" style="flex:1;min-width:160px">
+  </div>
+  <div class="legend">Tests: T1 Profitability · T2 Valuation · T3 Moat · T4 Growth · T5 Balance sheet · T6 Cash flow · T7 Safety —
+    <span style="color:var(--green)">●</span> pass <span style="color:var(--red)">●</span> fail <span style="color:var(--blue)">●</span> n/a for lenders ◌ data missing. Tap a row for details.</div>
+  <div class="tablewrap"><table>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="body"></tbody>
+  </table></div>
+  <button class="chip more" id="more">Show more</button>
+</main>
+<footer id="disc">Educational content only. Not SEBI-registered investment advice. Do your own research before investing.</footer>
+
+<script>
+const TESTS=["T1_Profitability","T2_Valuation","T3_Moat","T4_Growth","T5_BalanceSheet","T6_CashFlow","T7_Safety"];
+const SHOW=[["Stock Name","Stock"],["Final Status","Status"],["Tests Passed","Tests"],["_tests","T1–T7"],
+  ["Mkt Cap","Mkt Cap ₹Cr"],["P/E","P/E"],["P/B","P/B"],["ROE","ROE %"],["ROCE","ROCE %"],["D/E","D/E"],
+  ["Promoter Holding","Promoter %"],["Sales CAGR","Sales 3y %"],["PAT CAGR","PAT 3y %"],["Red Flags","Flags"]];
+let DATA=null,rows=[],sortKey="_rank",sortAsc=true,limit=200,open=null;
+const status=new Set(["Green","Yellow"]);
+const $=id=>document.getElementById(id);
+const fmt=(v,d=1)=>v==null||v===""?"–":typeof v==="number"?v.toLocaleString("en-IN",{maximumFractionDigits:d}):v;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function load(file){
+  const r=await fetch("data/"+file+"?t="+Date.now());
+  if(!r.ok){$("kpis").innerHTML='<div class="kpi">No data yet — the first run hasn\'t finished.</div>';return}
+  DATA=await r.json();
+  rows=DATA.rows.map((r,i)=>{const o={_rank:i};DATA.columns.forEach((c,j)=>o[c]=r[j]);return o});
+  $("gen").textContent="Updated "+(DATA.generated_at||DATA.date).replace("T"," ").slice(0,16)+" IST · "+DATA.universe_screened+" stocks";
+  $("demo").innerHTML=DATA.demo?'<span class="badge demo">DEMO DATA</span>':"";
+  if(DATA.disclaimer)$("disc").textContent=DATA.disclaimer;
+  render();
+}
+function kpis(){
+  const c=s=>rows.filter(r=>r["Final Status"]===s).length;
+  const f=rows.filter(r=>r["Red Flags"]).length;
+  $("kpis").innerHTML=[["Screened",rows.length],["🟢 Passed all 7",c("Green")],["🟡 Passed 5–6",c("Yellow")],["🔴 Below 5",c("Red")],["🚩 Red-flagged",f]]
+    .map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v.toLocaleString("en-IN")}</b></div>`).join("");
+}
+function picks(){
+  const by=Object.fromEntries(rows.map(r=>[r.Ticker,r]));
+  const html=(DATA.picks||[]).map((p,i)=>{const r=by[p.Ticker]||{};
+    const why=p.reason||[r["ROE Avg"]!=null&&`ROE avg ${fmt(r["ROE Avg"],0)}%`,r.ROCE!=null&&`ROCE ${fmt(r.ROCE,0)}%`,r["P/E"]!=null&&`P/E ${fmt(r["P/E"])}`].filter(Boolean).join(", ");
+    return `<div class="pick ${r["Final Status"]}" data-t="${esc(p.Ticker)}"><div class="n">#${i+1} · ${r["Tests Passed"]}/7</div>
+      <div class="t">${esc(r["Stock Name"]||p.Ticker)} <span class="tk">${esc(p.Ticker)}</span></div><div class="r">${esc(why)}</div></div>`}).join("");
+  $("picks").innerHTML=html||'<div class="sub">No stock cleared the screen today.</div>';
+  document.querySelectorAll(".pick").forEach(el=>el.onclick=()=>{$("q").value=el.dataset.t;status.add("Green");status.add("Yellow");status.add("Red");syncChips();open=el.dataset.t;table();$("body").scrollIntoView({behavior:"smooth"})});
+}
+function filtered(){
+  const q=$("q").value.trim().toLowerCase();
+  let out=rows.filter(r=>status.has(r["Final Status"]));
+  if($("hideFlag").checked)out=out.filter(r=>!r["Red Flags"]);
+  if($("finOnly").checked)out=out.filter(r=>r["Is Financial"]);
+  if(q)out=out.filter(r=>(r["Stock Name"]||"").toLowerCase().includes(q)||String(r.Ticker).toLowerCase().includes(q));
+  const k=sortKey==="_tests"?"Tests Passed":sortKey;
+  out.sort((a,b)=>{let x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;
+    if(typeof x==="string")return sortAsc?x.localeCompare(y):y.localeCompare(x);return sortAsc?x-y:y-x});
+  return out;
+}
+function dots(r){return '<span class="dots">'+TESTS.map((t,i)=>{const v=r[t];const c=v==="N/A"?"NAp":v;return `<span class="dot ${c}" title="T${i+1}: ${v}"></span>`}).join("")+"</span>"}
+function detail(r){
+  const items=[["Industry",r.Industry],["Price ₹",r.Price],["ROE 10y avg %",r["ROE Avg"]],["FCF+ years",r["FCF Streak"]],["Altman Z",r["Altman Z"]],
+    ["ROA %",r.ROA],["NIM %",r.NIM],["GNPA %",r.GNPA],["CAR %",r.CAR],...TESTS.map((t,i)=>["T"+(i+1)+" "+t.split("_")[1],r[t]])];
+  return `<tr class="detail"><td colspan="${SHOW.length}"><div class="grid">${items.map(([l,v])=>`<div><span>${l}:</span> ${esc(fmt(v,2))}</div>`).join("")}</div></td></tr>`;
+}
+function table(){
+  $("head").innerHTML=SHOW.map(([k,l])=>`<th data-k="${k}">${l}${sortKey===k?(sortAsc?" ▲":" ▼"):""}</th>`).join("");
+  document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=["Stock Name","P/E","P/B","D/E"].includes(k)}table()});
+  const data=filtered();
+  $("body").innerHTML=data.slice(0,limit).map(r=>{
+    const main=`<tr class="${r["Final Status"]}" data-t="${esc(r.Ticker)}">`+SHOW.map(([k])=>{
+      if(k==="Stock Name")return `<td><div class="name">${esc(r[k])}</div><div class="tk">${esc(r.Ticker)}${r["Is Financial"]?" · lender":""}</div></td>`;
+      if(k==="Final Status")return `<td class="st ${r[k]}">${r[k]}</td>`;
+      if(k==="Tests Passed")return `<td>${r[k]}/7</td>`;
+      if(k==="_tests")return `<td>${dots(r)}</td>`;
+      if(k==="Red Flags")return `<td class="flag">${esc(r[k]||"")}</td>`;
+      if(k==="Mkt Cap")return `<td>${fmt(r[k],0)}</td>`;
+      return `<td>${fmt(r[k])}</td>`}).join("")+"</tr>";
+    return main+(open===r.Ticker?detail(r):"")}).join("")||`<tr><td colspan="${SHOW.length}" style="text-align:center;color:var(--mute)">No stocks match these filters.</td></tr>`;
+  document.querySelectorAll("#body tr[data-t]").forEach(tr=>tr.onclick=()=>{open=open===tr.dataset.t?null:tr.dataset.t;table()});
+  $("more").style.display=data.length>limit?"block":"none";
+  $("more").textContent=`Show more (${data.length-limit} left)`;
+}
+function syncChips(){document.querySelectorAll(".chip[data-s]").forEach(c=>c.classList.toggle("on",status.has(c.dataset.s)))}
+function render(){kpis();picks();table()}
+document.querySelectorAll(".chip[data-s]").forEach(c=>c.onclick=()=>{const s=c.dataset.s;status.has(s)?status.delete(s):status.add(s);syncChips();limit=200;table()});
+["hideFlag","finOnly"].forEach(id=>$(id).onchange=()=>{limit=200;table()});
+$("q").oninput=()=>{limit=200;table()};
+$("more").onclick=()=>{limit+=200;table()};
+$("date").onchange=e=>load(e.target.value+".json");
+fetch("data/dates.json?t="+Date.now()).then(r=>r.ok?r.json():[]).then(d=>{
+  $("date").innerHTML=d.map(x=>`<option value="${x}">${x}</option>`).join("")||"<option>latest</option>";
+  load(d.length?d[0]+".json":"latest.json");
+}).catch(()=>load("latest.json"));
+</script>
+</body>
+</html>

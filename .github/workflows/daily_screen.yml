@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output logs
+          git add output logs docs/data
           if [ -f data/universe.csv ]; then git add data/universe.csv; fi
           git diff --cached --quiet && exit 0
           git commit -m "Daily screen $(TZ=Asia/Kolkata date +%F)"
@@ -108,7 +108,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add logs
+          git add logs docs/data
           git diff --cached --quiet && exit 0
           git commit -m "Telegram log $(TZ=Asia/Kolkata date +%F)"
           git pull --rebase --autostash
