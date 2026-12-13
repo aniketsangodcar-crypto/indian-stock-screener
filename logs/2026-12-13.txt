@@ -12,3 +12,4 @@
 04:34:08 INFO Top picks: DEMOSTAR, DEMO013, DEMO012, DEMO019, DEMOPRIC, DEMO007, DEMOBURN, DEMOSLOW, DEMODEBT, DEMO029
 04:34:08 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 04:34:08 INFO Done in 0s
+04:34:24 WARNING LLM call failed (404 Client Error: Not Found for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent); using rule-based reasons
