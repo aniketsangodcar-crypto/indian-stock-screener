@@ -13,10 +13,13 @@ import requests
 
 log = logging.getLogger("screener")
 
-PROMPT = """You write one-line notes for an educational Indian stock screener.
-For each stock below, write ONE factual line (max 18 words) explaining why it
-passed the screen, using only the numbers given. No buy/sell advice, no price targets.
-Return ONLY a JSON object mapping ticker to the line.
+PROMPT = """You write notes for an educational Indian stock screener.
+For each stock below return two short factual lines using ONLY the numbers given:
+ "why":  why it passed the screen (max 18 words)
+ "path": how the model target could be reached in 2 years - which earnings growth and
+         P/E it assumes, and the main risk from failed tests or flags (max 30 words)
+No buy/sell advice. Call the target a "model target", never a recommendation.
+Return ONLY JSON: {{"TICKER": {{"why": "...", "path": "..."}}, ...}}
 
 {rows}"""
 
@@ -57,24 +60,34 @@ def _call(cfg: dict, key: str, prompt: str) -> str:
     last.raise_for_status()
 
 
-def one_liners(picks: list[dict], cfg: dict, fallback) -> dict[str, str]:
-    reasons = {p["Ticker"]: fallback(p) for p in picks}
+def one_liners(picks: list[dict], cfg: dict, fallback) -> dict[str, dict]:
+    reasons = {p["Ticker"]: {"why": fallback(p), "path": p.get("Path") or ""} for p in picks}
     key = (os.getenv("GEMINI_API_KEY") or os.getenv("GPT_API_KEY") or "").strip()
     if not key or not picks:
         log.info("No GEMINI_API_KEY; using rule-based reasons")
         return reasons
-    fields = ["Ticker", "Stock Name", "Tests Passed", "P/E", "P/B", "ROE Avg",
-              "ROCE", "D/E", "Sales CAGR", "PAT CAGR", "Is Financial", "ROA"]
+    fields = ["Ticker", "Stock Name", "Tests Passed", "Price", "P/E", "P/B", "ROE Avg",
+              "ROCE", "D/E", "Sales CAGR", "PAT CAGR", "Is Financial", "ROA",
+              "Target Price", "Upside %", "Target Bull", "Target Bear", "Growth Used",
+              "Exit PE", "From Earnings %", "From Rerating %", "Red Flags",
+              "T1_Profitability", "T2_Valuation", "T3_Moat", "T4_Growth",
+              "T5_BalanceSheet", "T6_CashFlow", "T7_Safety"]
     rows = "\n".join(json.dumps({k: (round(v, 1) if isinstance(v, float) else v)
                                  for k, v in p.items() if k in fields}) for p in picks)
     try:
         text = _call(cfg, key, PROMPT.format(rows=rows))
         m = re.search(r"\{.*\}", text, re.S)
         data = json.loads(m.group(0)) if m else {}
-        for tk, line in data.items():
-            if tk in reasons and isinstance(line, str) and line.strip():
-                reasons[tk] = line.strip()
-        log.info("LLM reasons received for %d stocks", len(data))
+        for tk, val in data.items():
+            if tk not in reasons:
+                continue
+            if isinstance(val, str) and val.strip():
+                reasons[tk]["why"] = val.strip()
+            elif isinstance(val, dict):
+                for k in ("why", "path"):
+                    if isinstance(val.get(k), str) and val[k].strip():
+                        reasons[tk][k] = val[k].strip()
+        log.info("LLM notes received for %d stocks", len(data))
     except Exception as e:  # noqa: BLE001
         log.warning("LLM call failed (%s); using rule-based reasons", e)
     return reasons

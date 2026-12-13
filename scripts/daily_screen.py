@@ -105,6 +105,8 @@ def main(argv=None) -> int:
                                 "asm_gsm": "false"}])
     df = apply_red_flags(df, cfg, asm, manual)
     df = rank(screen(df, cfg), cfg)
+    from target import add_targets
+    df = add_targets(df, cfg)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUTPUT_DIR / f"{date}_results.csv", index=False)

@@ -3,128 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indian Stock Screener</title>
+<title>Indian Stock Screener · 7 checks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--mute:#8b949e;
---green:#2ea043;--green-bg:rgba(46,160,67,.15);--yellow:#d29922;--yellow-bg:rgba(210,153,34,.15);
---red:#f85149;--red-bg:rgba(248,81,73,.12);--blue:#58a6ff}
+:root{--paper:#fdfdfc;--ink:#111;--ink-2:#555;--ink-3:#6e6b65;--line:#e6e4df;--line-2:#d5d2cb;
+--band:#1a1916;--band-ink:#fff;--band-dim:#8a8780;--green:#0b7a55;--green-bg:#eef6f2;
+--warn:#8a4b2a;--warn-bg:#f7f1ec;--red:#b42318;--card:#fff;
+--f-head:"Bricolage Grotesque",Inter,-apple-system,"Segoe UI",sans-serif;
+--f-body:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+--f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-header{padding:16px 16px 8px;max-width:1300px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-h1{font-size:20px;margin:0}
-.sub{color:var(--mute);font-size:12px}
-main{max-width:1300px;margin:auto;padding:0 16px 40px}
-select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
-.demo{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0 18px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.kpi b{display:block;font-size:24px}
-.kpi small{color:var(--mute)}
-h2{font-size:15px;margin:18px 0 10px}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.pick{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px;cursor:pointer}
-.pick.Yellow{border-left-color:var(--yellow)}
-.pick .n{color:var(--mute);font-size:12px}
-.pick .t{font-weight:600}
-.pick .r{color:var(--mute);font-size:12.5px;margin-top:4px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
-.chip{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
-.chip.on{border-color:var(--blue);color:var(--blue)}
-label.ck{color:var(--mute);font-size:13px;display:flex;gap:5px;align-items:center}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:900px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
-th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
-tr.Green td:first-child{box-shadow:inset 4px 0 var(--green)}
-tr.Yellow td:first-child{box-shadow:inset 4px 0 var(--yellow)}
-tr.Red td:first-child{box-shadow:inset 4px 0 var(--red)}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:#1c2129}
-.name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.tk{color:var(--mute);font-size:12px}
-.dots{display:inline-flex;gap:3px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dot.PASS{background:var(--green)}.dot.FAIL{background:var(--red)}.dot.NA{background:#555;outline:1px dashed var(--mute)}.dot.NAp{background:var(--blue)}
-.st{font-weight:600}.st.Green{color:var(--green)}.st.Yellow{color:var(--yellow)}.st.Red{color:var(--red)}
-.flag{color:var(--red);font-size:12px}
-.detail td{background:#0f141a;text-align:left;white-space:normal}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;font-size:13px}
-.grid span{color:var(--mute)}
-.legend{color:var(--mute);font-size:12px;margin:8px 0}
-.more{margin:12px auto;display:block}
-footer{color:var(--mute);font-size:12px;text-align:center;padding:20px;border-top:1px solid var(--line);max-width:1300px;margin:auto}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body)}
+.band{background:var(--band);color:var(--band-ink);height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.band .logo{font:500 12px var(--f-mono);letter-spacing:3px;text-transform:uppercase}
+.band select{background:transparent;color:var(--band-ink);border:1px solid #3a3833;border-radius:6px;padding:5px 8px;font:500 12px var(--f-mono)}
+.band option{color:#111}
+.wrap{max-width:1100px;margin:auto;padding:0 20px 60px}
+.hero{padding:34px 0 18px;border-bottom:1px solid var(--line)}
+.hero h1{font:800 clamp(34px,6vw,54px)/1.02 var(--f-head);letter-spacing:-.035em;margin:0}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero h1 .dim{color:#8f8b83}
+.kicker{font:500 11px var(--f-mono);letter-spacing:1.1px;text-transform:uppercase;color:var(--ink-3);margin-top:14px}
+.kicker b{color:var(--green);font-weight:500}
+.demo{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn);border:1px solid #e3cdbf}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:14px 0}
+.stat b{display:block;font:800 26px var(--f-head);letter-spacing:-.02em}
+.stat small{font:500 10.5px var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink-3)}
+.sec{display:flex;align-items:center;gap:12px;margin:30px 0 6px}
+.sec .dash{width:22px;height:3px;background:var(--green);border-radius:2px}
+.sec h2{font:800 21px var(--f-head);letter-spacing:-.01em;margin:0}
+.sec span{font:500 11px var(--f-mono);letter-spacing:1.1px;text-transform:uppercase;color:var(--ink-3)}
+.note{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:border-color .15s}
+.pick:hover{border-color:var(--line-2)}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pname{font:800 18px/1.2 var(--f-head);letter-spacing:-.01em}
+.tk{font:500 11px var(--f-mono);letter-spacing:.8px;color:var(--ink-3);text-transform:uppercase}
+.score{font:900 22px var(--f-head);color:var(--green)}
+.score.y{color:var(--warn)}
+.score small{font:500 11px var(--f-mono);color:var(--ink-3)}
+.px{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.px .cmp{font:600 15px var(--f-body)}
+.px .arrow{color:var(--ink-3)}
+.px .tgt{font:800 22px var(--f-head);letter-spacing:-.02em}
+.up{font:500 12px var(--f-mono);padding:2px 7px;border-radius:5px;background:var(--green-bg);color:var(--green)}
+.up.neg{background:var(--warn-bg);color:var(--warn)}
+.range{position:relative;height:28px;margin:8px 0 4px}
+.range .bar{position:absolute;top:12px;height:4px;background:var(--line-2);border-radius:2px}
+.range .mk{position:absolute;top:6px;width:2px;height:16px;background:var(--ink)}
+.range .mk.t{background:var(--green);width:3px}
+.range .lb{position:absolute;top:-2px;font:500 9.5px var(--f-mono);color:var(--ink-3);transform:translateX(-50%);white-space:nowrap}
+.rl{display:flex;justify-content:space-between;font:500 10px var(--f-mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.6px}
+.checks{display:flex;gap:10px;margin:12px 0 8px;flex-wrap:wrap}
+.ck{display:flex;flex-direction:column;align-items:center;min-width:34px}
+.ck i{font-style:normal;font-size:14px;line-height:16px;height:16px}
+.ck small{font:500 8.5px var(--f-mono);text-transform:uppercase;color:#5e6270;letter-spacing:.3px}
+.ck.f i,.ck.f small{color:var(--warn)}
+.ck.n i{color:var(--line-2)} .ck.n small{color:#a8a49c}
+.why{font-size:13.5px;color:var(--ink)}
+.path{font-size:13px;color:var(--ink-2);margin-top:6px;padding-left:10px;border-left:2px solid var(--green)}
+.flags{font:500 11px var(--f-mono);color:var(--red);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.chip{font:500 11px var(--f-mono);letter-spacing:.8px;text-transform:uppercase;border:1px solid var(--line-2);background:var(--card);color:var(--ink-2);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filters input[type=search]{flex:1;min-width:180px;border:1px solid var(--line-2);border-radius:8px;padding:8px 12px;font:14px var(--f-body);background:var(--card)}
+label.tg{font:500 11px var(--f-mono);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.tablewrap{overflow-x:auto;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th{font:500 10.5px var(--f-mono);letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;background:var(--paper)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer} tbody tr:hover td{background:#f8f7f4}
+td .n1{font:600 15px var(--f-head);letter-spacing:-.01em;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+td.sc{font:900 17px var(--f-head);color:var(--green)} td.sc.y{color:var(--warn)} td.sc.r{color:var(--ink-3)}
+td .checks{margin:0;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+td .ck{min-width:30px}
+.detail td{background:#faf9f6;text-align:left;white-space:normal;padding:18px}
+.dgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.dgrid h4{font:500 11px var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;font-size:13px}
+.kv div span{display:block;font:500 9.5px var(--f-mono);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3)}
+.decomp{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:6px 0}
+.decomp i{display:block}
+.legend{font:500 10px var(--f-mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.5px}
+.more{display:block;margin:16px auto}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 20px;font-size:12px;color:var(--ink-3);text-align:center}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,1fr)}.dgrid{grid-template-columns:1fr}.kv{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>🇮🇳 Indian Stock Screener</h1>
-    <div class="sub">7-test quality &amp; value screen · NSE + BSE · <span id="gen"></span> <span id="demo"></span></div>
-  </div>
-  <select id="date" aria-label="Screening date"></select>
-</header>
-<main>
-  <div class="kpis" id="kpis"></div>
+<div class="band"><span class="logo">Indian Stock Screener</span><select id="date" aria-label="Screening date"></select></div>
+<div class="wrap">
+  <section class="hero">
+    <h1><span class="dim">Seven</span> checks. <em>One shortlist.</em></h1>
+    <div class="kicker" id="kicker">Loading…</div>
+  </section>
+  <div class="stats" id="stats"></div>
 
-  <h2>⭐ Top value picks</h2>
+  <div class="sec"><div class="dash"></div><h2>Top picks</h2><span id="pickmeta"></span></div>
+  <p class="note">CMP is the last NSE close. The model target is a mechanical 2-year estimate: earnings growth at today's P/E (capped at 25), blended with a book-value check. Range bar shows bear · base · bull.</p>
   <div class="picks" id="picks"></div>
 
-  <h2>All results</h2>
+  <div class="sec"><div class="dash"></div><h2>All stocks</h2><span id="allmeta"></span></div>
   <div class="filters">
-    <button class="chip on" data-s="Green">🟢 Green</button>
-    <button class="chip on" data-s="Yellow">🟡 Yellow</button>
-    <button class="chip" data-s="Red">🔴 Red</button>
-    <label class="ck"><input type="checkbox" id="hideFlag"> Hide red-flagged</label>
-    <label class="ck"><input type="checkbox" id="finOnly"> Banks/NBFCs only</label>
-    <input id="q" type="search" placeholder="Search name or ticker" style="flex:1;min-width:160px">
+    <button class="chip on" data-s="Green">7/7</button>
+    <button class="chip on" data-s="Yellow">5–6</button>
+    <button class="chip" data-s="Red">Below 5</button>
+    <label class="tg"><input type="checkbox" id="hideFlag"> Hide flagged</label>
+    <label class="tg"><input type="checkbox" id="finOnly"> Lenders only</label>
+    <input id="q" type="search" placeholder="Search name or ticker">
   </div>
-  <div class="legend">Tests: T1 Profitability · T2 Valuation · T3 Moat · T4 Growth · T5 Balance sheet · T6 Cash flow · T7 Safety —
-    <span style="color:var(--green)">●</span> pass <span style="color:var(--red)">●</span> fail <span style="color:var(--blue)">●</span> n/a for lenders ◌ data missing. Tap a row for details.</div>
-  <div class="tablewrap"><table>
-    <thead><tr id="head"></tr></thead>
-    <tbody id="body"></tbody>
-  </table></div>
+  <div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
   <button class="chip more" id="more">Show more</button>
-</main>
+</div>
 <footer id="disc">Educational content only. Not SEBI-registered investment advice. Do your own research before investing.</footer>
 
 <script>
-const TESTS=["T1_Profitability","T2_Valuation","T3_Moat","T4_Growth","T5_BalanceSheet","T6_CashFlow","T7_Safety"];
-const SHOW=[["Stock Name","Stock"],["Final Status","Status"],["Tests Passed","Tests"],["_tests","T1–T7"],
-  ["Mkt Cap","Mkt Cap ₹Cr"],["P/E","P/E"],["P/B","P/B"],["ROE","ROE %"],["ROCE","ROCE %"],["D/E","D/E"],
-  ["Promoter Holding","Promoter %"],["Sales CAGR","Sales 3y %"],["PAT CAGR","PAT 3y %"],["Red Flags","Flags"]];
-let DATA=null,rows=[],sortKey="_rank",sortAsc=true,limit=200,open=null;
+const TESTS=[["T1_Profitability","Profit"],["T2_Valuation","Value"],["T3_Moat","Moat"],["T4_Growth","Growth"],["T5_BalanceSheet","Debt"],["T6_CashFlow","Cash"],["T7_Safety","Safety"]];
+const COLS=[["Stock Name","Stock"],["Tests Passed","Score"],["_checks","Checks"],["Price","CMP ₹"],["Target Price","Target ₹"],["Upside %","Upside"],["P/E","P/E"],["ROE","ROE %"],["ROCE","ROCE %"],["D/E","D/E"],["Mkt Cap","Mcap ₹Cr"]];
+let DATA=null,rows=[],sortKey="_rank",sortAsc=true,limit=150,open=null;
 const status=new Set(["Green","Yellow"]);
 const $=id=>document.getElementById(id);
-const fmt=(v,d=1)=>v==null||v===""?"–":typeof v==="number"?v.toLocaleString("en-IN",{maximumFractionDigits:d}):v;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=(v,d=1)=>v==null||v===""?"–":Number(v).toLocaleString("en-IN",{maximumFractionDigits:d,minimumFractionDigits:0});
+const rs=(v,d=0)=>v==null?"–":"₹"+num(v,d);
+const pct=v=>v==null?"–":(v>0?"+":"")+num(v,0)+"%";
+
+function checks(r){return '<div class="checks">'+TESTS.map(([k,l])=>{const v=r[k];
+  const c=v==="PASS"||v==="N/A"?"":v==="FAIL"?"f":"n";const i=v==="PASS"?"✓":v==="N/A"?"–":v==="FAIL"?"ⓘ":"·";
+  return `<div class="ck ${c}" title="${l}: ${v}"><i>${i}</i><small>${l}</small></div>`}).join("")+"</div>"}
+
+function rangeBar(r){
+  const lo=Math.min(r["Target Bear"]??r.Price,r.Price),hi=Math.max(r["Target Bull"]??r.Price,r.Price);
+  if(!r["Target Price"]||hi<=lo)return"";
+  const x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+"%";
+  return `<div class="range"><div class="bar" style="left:${x(r["Target Bear"]??lo)};right:calc(100% - ${x(r["Target Bull"]??hi)})"></div>
+    <div class="mk" style="left:${x(r.Price)}"></div><div class="lb" style="left:${x(r.Price)}">CMP</div>
+    <div class="mk t" style="left:${x(r["Target Price"])}"></div></div>
+    <div class="rl"><span>Bear ${rs(r["Target Bear"])}</span><span>Base ${rs(r["Target Price"])}</span><span>Bull ${rs(r["Target Bull"])}</span></div>`}
 
 async function load(file){
-  const r=await fetch("data/"+file+"?t="+Date.now());
-  if(!r.ok){$("kpis").innerHTML='<div class="kpi">No data yet — the first run hasn\'t finished.</div>';return}
-  DATA=await r.json();
+  const res=await fetch("data/"+file+"?t="+Date.now());
+  if(!res.ok){$("kicker").textContent="No data yet — the first run hasn't finished.";return}
+  DATA=await res.json();
   rows=DATA.rows.map((r,i)=>{const o={_rank:i};DATA.columns.forEach((c,j)=>o[c]=r[j]);return o});
-  $("gen").textContent="Updated "+(DATA.generated_at||DATA.date).replace("T"," ").slice(0,16)+" IST · "+DATA.universe_screened+" stocks";
-  $("demo").innerHTML=DATA.demo?'<span class="badge demo">DEMO DATA</span>':"";
+  const t=(DATA.generated_at||DATA.date).replace("T"," ").slice(0,16);
+  $("kicker").innerHTML=`Stocks · <b>${num(DATA.universe_screened,0)}</b> screened · seven checks each · updated ${t} IST`+(DATA.demo?'<span class="demo">Demo data</span>':"");
   if(DATA.disclaimer)$("disc").textContent=DATA.disclaimer;
   render();
 }
-function kpis(){
+function stats(){
   const c=s=>rows.filter(r=>r["Final Status"]===s).length;
-  const f=rows.filter(r=>r["Red Flags"]).length;
-  $("kpis").innerHTML=[["Screened",rows.length],["🟢 Passed all 7",c("Green")],["🟡 Passed 5–6",c("Yellow")],["🔴 Below 5",c("Red")],["🚩 Red-flagged",f]]
-    .map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v.toLocaleString("en-IN")}</b></div>`).join("");
+  $("stats").innerHTML=[["Screened",rows.length],["Pass 7/7",c("Green")],["Pass 5–6",c("Yellow")],["Below 5",c("Red")],["Red-flagged",rows.filter(r=>r["Red Flags"]).length]]
+   .map(([l,v])=>`<div class="stat"><b>${num(v,0)}</b><small>${l}</small></div>`).join("");
 }
 function picks(){
-  const by=Object.fromEntries(rows.map(r=>[r.Ticker,r]));
-  const html=(DATA.picks||[]).map((p,i)=>{const r=by[p.Ticker]||{};
-    const why=p.reason||[r["ROE Avg"]!=null&&`ROE avg ${fmt(r["ROE Avg"],0)}%`,r.ROCE!=null&&`ROCE ${fmt(r.ROCE,0)}%`,r["P/E"]!=null&&`P/E ${fmt(r["P/E"])}`].filter(Boolean).join(", ");
-    return `<div class="pick ${r["Final Status"]}" data-t="${esc(p.Ticker)}"><div class="n">#${i+1} · ${r["Tests Passed"]}/7</div>
-      <div class="t">${esc(r["Stock Name"]||p.Ticker)} <span class="tk">${esc(p.Ticker)}</span></div><div class="r">${esc(why)}</div></div>`}).join("");
-  $("picks").innerHTML=html||'<div class="sub">No stock cleared the screen today.</div>';
-  document.querySelectorAll(".pick").forEach(el=>el.onclick=()=>{$("q").value=el.dataset.t;status.add("Green");status.add("Yellow");status.add("Red");syncChips();open=el.dataset.t;table();$("body").scrollIntoView({behavior:"smooth"})});
+  const by=Object.fromEntries(rows.map(r=>[r.Ticker,r]));const P=DATA.picks||[];
+  $("pickmeta").textContent=`${P.length} stocks · model targets, 2 yrs`;
+  $("picks").innerHTML=P.map((p,i)=>{const r=by[p.Ticker]||{};const up=r["Upside %"];
+    const why=p.reason||"";const path=p.path||r.Path||"";
+    return `<div class="pick" data-t="${esc(p.Ticker)}">
+      <div class="ph"><div><div class="tk">#${i+1} · ${esc(p.Ticker)}${r["Is Financial"]?" · lender":""}</div><div class="pname">${esc(r["Stock Name"]||p.Ticker)}</div></div>
+        <div class="score ${r["Final Status"]==="Green"?"":"y"}">${r["Tests Passed"]??"–"}<small>/7</small></div></div>
+      <div class="px"><span class="cmp">CMP ${rs(r.Price,1)}</span><span class="arrow">→</span><span class="tgt">${rs(r["Target Price"])}</span>${up!=null?`<span class="up ${up<0?"neg":""}">${pct(up)}</span>`:""}</div>
+      ${rangeBar(r)}${checks(r)}
+      ${why?`<div class="why">${esc(why)}</div>`:""}${path?`<div class="path">${esc(path)}</div>`:""}
+      ${r["Red Flags"]?`<div class="flags">⚑ ${esc(r["Red Flags"])}</div>`:""}</div>`}).join("")||'<p class="note">No stock cleared the screen today.</p>';
+  document.querySelectorAll(".pick").forEach(el=>el.onclick=()=>{$("q").value=el.dataset.t;["Green","Yellow","Red"].forEach(s=>status.add(s));syncChips();open=el.dataset.t;table();$("head").scrollIntoView({behavior:"smooth"})});
 }
 function filtered(){
   const q=$("q").value.trim().toLowerCase();
@@ -132,46 +181,57 @@ function filtered(){
   if($("hideFlag").checked)out=out.filter(r=>!r["Red Flags"]);
   if($("finOnly").checked)out=out.filter(r=>r["Is Financial"]);
   if(q)out=out.filter(r=>(r["Stock Name"]||"").toLowerCase().includes(q)||String(r.Ticker).toLowerCase().includes(q));
-  const k=sortKey==="_tests"?"Tests Passed":sortKey;
-  out.sort((a,b)=>{let x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;
+  const k=sortKey==="_checks"?"Tests Passed":sortKey;
+  out.sort((a,b)=>{const x=a[k],y=b[k];if(x==null||x==="")return 1;if(y==null||y==="")return -1;
     if(typeof x==="string")return sortAsc?x.localeCompare(y):y.localeCompare(x);return sortAsc?x-y:y-x});
   return out;
 }
-function dots(r){return '<span class="dots">'+TESTS.map((t,i)=>{const v=r[t];const c=v==="N/A"?"NAp":v;return `<span class="dot ${c}" title="T${i+1}: ${v}"></span>`}).join("")+"</span>"}
 function detail(r){
-  const items=[["Industry",r.Industry],["Price ₹",r.Price],["ROE 10y avg %",r["ROE Avg"]],["FCF+ years",r["FCF Streak"]],["Altman Z",r["Altman Z"]],
-    ["ROA %",r.ROA],["NIM %",r.NIM],["GNPA %",r.GNPA],["CAR %",r.CAR],...TESTS.map((t,i)=>["T"+(i+1)+" "+t.split("_")[1],r[t]])];
-  return `<tr class="detail"><td colspan="${SHOW.length}"><div class="grid">${items.map(([l,v])=>`<div><span>${l}:</span> ${esc(fmt(v,2))}</div>`).join("")}</div></td></tr>`;
+  const e=r["From Earnings %"],rr=r["From Rerating %"];
+  const tot=Math.abs(e||0)+Math.abs(rr||0)||1;
+  const kv=[["Fwd EPS (2y)",rs(r["Fwd EPS"],1)],["Growth assumed",r["Growth Used"]!=null?num(r["Growth Used"],0)+"%/yr":"–"],["Exit P/E",num(r["Exit PE"])],
+    ["P/B",num(r["P/B"])],["ROE 10y avg",num(r["ROE Avg"])+"%"],["Sales 3y CAGR",num(r["Sales CAGR"])+"%"],
+    ["PAT 3y CAGR",num(r["PAT CAGR"])+"%"],["Altman Z",num(r["Altman Z"])],["Promoter",num(r["Promoter Holding"])+"%"],
+    ["FCF+ years",num(r["FCF Streak"],0)],["ROA",num(r.ROA)+"%"],["Industry",esc(r.Industry||"–")]];
+  return `<tr class="detail"><td colspan="${COLS.length}"><div class="dgrid">
+    <div><h4>Path to target</h4>
+      <div class="px"><span class="cmp">CMP ${rs(r.Price,1)}</span><span class="arrow">→</span><span class="tgt">${rs(r["Target Price"])}</span>${r["Upside %"]!=null?`<span class="up ${r["Upside %"]<0?"neg":""}">${pct(r["Upside %"])}</span>`:""}</div>
+      ${rangeBar(r)}
+      ${e!=null?`<div class="decomp"><i style="width:${Math.abs(e)/tot*100}%;background:var(--green)"></i><i style="width:${Math.abs(rr||0)/tot*100}%;background:${(rr||0)>=0?"#8fc9b2":"#d9a88a"}"></i></div>
+      <div class="legend">Earnings growth ${pct(e)} · valuation / book anchor ${pct(rr)}</div>`:""}
+      <p class="why" style="margin-top:10px">${esc(r.Path||"")}</p>
+      ${r["Red Flags"]?`<div class="flags">⚑ ${esc(r["Red Flags"])}</div>`:""}</div>
+    <div><h4>Numbers behind it</h4><div class="kv">${kv.map(([l,v])=>`<div><span>${l}</span>${v}</div>`).join("")}</div>
+      <h4 style="margin-top:14px">Seven checks</h4>${checks(r)}</div>
+  </div></td></tr>`;
 }
 function table(){
-  $("head").innerHTML=SHOW.map(([k,l])=>`<th data-k="${k}">${l}${sortKey===k?(sortAsc?" ▲":" ▼"):""}</th>`).join("");
-  document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=["Stock Name","P/E","P/B","D/E"].includes(k)}table()});
+  $("head").innerHTML=COLS.map(([k,l])=>`<th data-k="${k}">${l}${sortKey===k?(sortAsc?" ↑":" ↓"):""}</th>`).join("");
+  document.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=["Stock Name","P/E","D/E"].includes(k)}table()});
   const data=filtered();
+  $("allmeta").textContent=`${num(data.length,0)} shown · tap a row for the analysis`;
   $("body").innerHTML=data.slice(0,limit).map(r=>{
-    const main=`<tr class="${r["Final Status"]}" data-t="${esc(r.Ticker)}">`+SHOW.map(([k])=>{
-      if(k==="Stock Name")return `<td><div class="name">${esc(r[k])}</div><div class="tk">${esc(r.Ticker)}${r["Is Financial"]?" · lender":""}</div></td>`;
-      if(k==="Final Status")return `<td class="st ${r[k]}">${r[k]}</td>`;
-      if(k==="Tests Passed")return `<td>${r[k]}/7</td>`;
-      if(k==="_tests")return `<td>${dots(r)}</td>`;
-      if(k==="Red Flags")return `<td class="flag">${esc(r[k]||"")}</td>`;
-      if(k==="Mkt Cap")return `<td>${fmt(r[k],0)}</td>`;
-      return `<td>${fmt(r[k])}</td>`}).join("")+"</tr>";
-    return main+(open===r.Ticker?detail(r):"")}).join("")||`<tr><td colspan="${SHOW.length}" style="text-align:center;color:var(--mute)">No stocks match these filters.</td></tr>`;
+    const st=r["Final Status"]==="Green"?"":r["Final Status"]==="Yellow"?"y":"r";
+    const row=`<tr data-t="${esc(r.Ticker)}">
+      <td><div class="n1">${esc(r["Stock Name"])}</div><div class="tk">${esc(r.Ticker)}${r["Is Financial"]?" · lender":""}${r["Red Flags"]?' · <span style="color:var(--red)">⚑ flag</span>':""}</div></td>
+      <td class="sc ${st}">${r["Tests Passed"]}</td><td>${checks(r)}</td>
+      <td>${num(r.Price,1)}</td><td>${num(r["Target Price"],0)}</td>
+      <td>${r["Upside %"]!=null?`<span class="up ${r["Upside %"]<0?"neg":""}">${pct(r["Upside %"])}</span>`:"–"}</td>
+      <td>${num(r["P/E"])}</td><td>${num(r.ROE)}</td><td>${num(r.ROCE)}</td><td>${num(r["D/E"],2)}</td><td>${num(r["Mkt Cap"],0)}</td></tr>`;
+    return row+(open===r.Ticker?detail(r):"")}).join("")||`<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--ink-3)">No stocks match these filters.</td></tr>`;
   document.querySelectorAll("#body tr[data-t]").forEach(tr=>tr.onclick=()=>{open=open===tr.dataset.t?null:tr.dataset.t;table()});
-  $("more").style.display=data.length>limit?"block":"none";
-  $("more").textContent=`Show more (${data.length-limit} left)`;
+  $("more").style.display=data.length>limit?"block":"none";$("more").textContent=`Show more (${data.length-limit} left)`;
 }
 function syncChips(){document.querySelectorAll(".chip[data-s]").forEach(c=>c.classList.toggle("on",status.has(c.dataset.s)))}
-function render(){kpis();picks();table()}
-document.querySelectorAll(".chip[data-s]").forEach(c=>c.onclick=()=>{const s=c.dataset.s;status.has(s)?status.delete(s):status.add(s);syncChips();limit=200;table()});
-["hideFlag","finOnly"].forEach(id=>$(id).onchange=()=>{limit=200;table()});
-$("q").oninput=()=>{limit=200;table()};
-$("more").onclick=()=>{limit+=200;table()};
+function render(){stats();picks();table()}
+document.querySelectorAll(".chip[data-s]").forEach(c=>c.onclick=()=>{const s=c.dataset.s;status.has(s)?status.delete(s):status.add(s);syncChips();limit=150;table()});
+["hideFlag","finOnly"].forEach(id=>$(id).onchange=()=>{limit=150;table()});
+$("q").oninput=()=>{limit=150;table()};
+$("more").onclick=()=>{limit+=150;table()};
 $("date").onchange=e=>load(e.target.value+".json");
 fetch("data/dates.json?t="+Date.now()).then(r=>r.ok?r.json():[]).then(d=>{
   $("date").innerHTML=d.map(x=>`<option value="${x}">${x}</option>`).join("")||"<option>latest</option>";
-  load(d.length?d[0]+".json":"latest.json");
-}).catch(()=>load("latest.json"));
+  load(d.length?d[0]+".json":"latest.json")}).catch(()=>load("latest.json"));
 </script>
 </body>
 </html>

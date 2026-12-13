@@ -83,3 +83,18 @@ llm:
 
 schedule:
   skip_weekends: false
+
+target:                          # model target price (mechanical estimate, not advice)
+  horizon_years: 2
+  growth_cap: 25                 # max growth assumed per year (%)
+  growth_floor: -10
+  exit_pe_floor: 8
+  cost_of_equity: 13             # % (India large/mid-cap rough figure)
+  long_term_growth: 6            # % used in justified P/B
+  pb_mult_min: 0.5
+  pb_mult_max: 3                 # same as the screen's P/B ceiling
+  pb_band: [0.7, 1.5]            # book-value value kept within 0.7x-1.5x of the earnings value
+  pb_weight: 0.3                 # weight of the P/B method for non-financials
+  pb_weight_financials: 0.7      # lenders are valued more on book
+  scenario_growth_step: 5        # bull/bear: growth +/- this many points
+  scenario_pe_step: 0.2          # bull/bear: exit P/E +/- 20%

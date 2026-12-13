@@ -42,11 +42,22 @@ def build_message(date: str, data_date: str, picks: list[dict], reasons: dict) -
         lines.append("No stocks cleared the screen today.")
     for i, p in enumerate(picks, 1):
         status = "🟢" if p["Final Status"] == "Green" else "🟡"
+        note = reasons.get(p["Ticker"], {})
+        if isinstance(note, str):
+            note = {"why": note, "path": ""}
         lines.append(f"{i}. {status} <b>{html.escape(str(p['Stock Name']))}</b> "
                      f"({html.escape(str(p['Ticker']))}) · {p['Tests Passed']}/7")
-        lines.append(f"    {html.escape(reasons.get(p['Ticker'], ''))}")
+        cmp_, tgt, up = p.get("Price"), p.get("Target Price"), p.get("Upside %")
+        if cmp_ and tgt:
+            lines.append(f"    CMP ₹{cmp_:,.1f} → model target ₹{tgt:,.0f} ({up:+.0f}%, 2y)")
+        lines.append(f"    {html.escape(note.get('why', ''))}")
+        if note.get("path"):
+            lines.append(f"    <i>Path: {html.escape(note['path'])}</i>")
     lines += ["", f"<i>{DISCLAIMER}</i>"]
-    return "\n".join(lines)[:4000]
+    text = "\n".join(lines)
+    if len(text) > 4000:  # Telegram limit: drop the path lines first
+        text = "\n".join(l for l in lines if not l.startswith("    <i>Path"))
+    return text[:4000]
 
 
 def send(text: str) -> None:

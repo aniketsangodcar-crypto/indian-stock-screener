@@ -96,3 +96,16 @@ def test_parse_screener_html():
     assert rec["fin_layout"] is False
     m = compute_metrics(rec, CFG)
     assert round(m["D/E"], 3) == 0.04 and round(m["P/B"], 1) == 2.5
+
+
+def test_target_price_math():
+    from target import compute
+    r = pd.Series({"Price": 100.0, "P/E": 20.0, "P/B": 2.0, "Sales CAGR": 12.0, "PAT CAGR": 10.0,
+                   "ROE Avg": 13.0, "ROE": 13.0, "Is Financial": False, "Red Flags": ""})
+    t = compute(r, CFG)
+    # EPS 5 -> 5*1.1^2 = 6.05; x P/E 20 = 121; book value check 50*1.0=50 -> clamped to 0.7*121
+    assert round(t["Fwd EPS"], 2) == 6.05 and t["Growth Used"] == 10.0
+    assert round(t["Target Price"], 1) == round(0.7 * 121 + 0.3 * 0.7 * 121, 1)
+    assert t["Target Bear"] < t["Target Price"] < t["Target Bull"]
+    loss = compute(pd.Series({"Price": 50.0, "P/E": None, "P/B": 1.0}), CFG)
+    assert loss["Target Price"] is None and "No model target" in loss["Path"]

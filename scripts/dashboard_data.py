@@ -19,7 +19,9 @@ COLS = ["Stock Name", "Ticker", "Industry", "Is Financial", "Mkt Cap", "Price", 
         "ROE", "ROE Avg", "ROCE", "D/E", "Promoter Holding", "Sales CAGR", "PAT CAGR",
         "FCF Streak", "Altman Z", "ROA", "NIM", "GNPA", "CAR",
         "T1_Profitability", "T2_Valuation", "T3_Moat", "T4_Growth", "T5_BalanceSheet",
-        "T6_CashFlow", "T7_Safety", "Tests Passed", "Final Status", "Red Flags", "Score"]
+        "T6_CashFlow", "T7_Safety", "Tests Passed", "Final Status", "Red Flags", "Score",
+        "Target Price", "Upside %", "Target Bull", "Target Bear", "Growth Used", "Exit PE",
+        "Fwd EPS", "From Earnings %", "From Rerating %", "Path"]
 
 
 def _clean(v):
@@ -36,7 +38,7 @@ def write(df: pd.DataFrame, picks: pd.DataFrame, date: str, meta: dict) -> None:
     rows = [[_clean(v) for v in r] for r in df[cols].itertuples(index=False)]
     payload = {
         "date": date, **meta, "disclaimer": DISCLAIMER, "columns": cols, "rows": rows,
-        "picks": [{"Ticker": t, "reason": ""} for t in picks["Ticker"]],
+        "picks": [{"Ticker": t, "reason": "", "path": ""} for t in picks["Ticker"]],
     }
     text = json.dumps(payload, separators=(",", ":"))
     (DOCS_DATA / f"{date}.json").write_text(text)
@@ -58,5 +60,9 @@ def add_reasons(date: str, reasons: dict) -> None:
         if data.get("date") != date:
             continue
         for pick in data["picks"]:
-            pick["reason"] = reasons.get(pick["Ticker"], pick.get("reason", ""))
+            rr = reasons.get(pick["Ticker"])
+            if isinstance(rr, dict):
+                pick["reason"], pick["path"] = rr.get("why", ""), rr.get("path", "")
+            elif rr:
+                pick["reason"] = rr
         p.write_text(json.dumps(data, separators=(",", ":")))

@@ -84,6 +84,7 @@ Then **Settings → Actions → General → Workflow permissions → Read and wr
 
 - **Universe:** NSE `EQUITY_L.csv` (EQ/BE/BZ) + BSE active equities not on NSE, deduped by ISIN → `data/universe.csv`.
 - **Fundamentals:** public Screener.in company pages (consolidated, falling back to standalone): 10–12 years of P&L, balance sheet, cash flow, ROCE, shareholding. Cached in `data/cache/` (GitHub Actions cache). Fundamentals change quarterly, so each run refreshes up to `max_fetch_per_run` (900) stale pages at a polite 1.5 s each; **the first full build of ~5,000 stocks takes about 6 daily runs** (or trigger manual runs with a larger `max_fetch`).
+- **Model target price:** `scripts/target.py` — 2-year EPS × capped P/E, blended with a justified P/B check; bear/base/bull and a "path to target" for every stock. A mechanical estimate, not a recommendation.
 - **Daily prices:** NSE bhavcopy refreshes price, P/E (price ÷ TTM EPS), P/B and market cap for NSE stocks every day.
 - **Alternative:** set `data.provider: csv` and drop a Screener.in screen export at `data/screener_export.csv` (column names listed in `load_csv_export`). Exports have no year-by-year history, so Test 1's every-year floor and Test 6 are approximated.
 - Tapetide MCP isn't used: MCP servers aren't callable from a GitHub Actions job.
