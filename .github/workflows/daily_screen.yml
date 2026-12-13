@@ -1,0 +1,114 @@
+name: Daily Indian Stock Screen
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 09:00 IST - screen + Google Sheet
+    - cron: "0 4 * * *"    # 09:30 IST - Telegram top 10
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to run
+        type: choice
+        options: [both, screen, telegram]
+        default: both
+      max_fetch:
+        description: Max Screener pages to fetch this run
+        default: "900"
+      demo:
+        description: Use synthetic demo data (no scraping)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-screen
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  screen:
+    if: github.event.schedule == '30 3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.task != 'telegram')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore fundamentals cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: fundamentals-${{ github.run_id }}
+          restore-keys: fundamentals-
+
+      - name: Run screen
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          GSHEET_ID: ${{ secrets.GSHEET_ID }}
+        run: |
+          ARGS="--max-fetch ${{ inputs.max_fetch || '900' }}"
+          if [ "${{ inputs.demo }}" = "true" ]; then ARGS="--demo"; fi
+          python scripts/daily_screen.py $ARGS
+
+      - name: Save fundamentals cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/cache
+          key: fundamentals-${{ github.run_id }}
+
+      - name: Commit results and logs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output logs data/universe.csv 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily screen $(TZ=Asia/Kolkata date +%F)"
+          git pull --rebase --autostash
+          git push
+
+  telegram:
+    needs: [screen]
+    if: ${{ !cancelled() && (github.event.schedule == '0 4 * * *' || (github.event_name == 'workflow_dispatch' && inputs.task != 'screen')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # latest commit, including the 9:00 results
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install pandas numpy requests beautifulsoup4 lxml PyYAML
+
+      - name: Send Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GPT_API_KEY: ${{ secrets.GPT_API_KEY }}
+        run: python scripts/telegram_bot.py
+
+      - name: Commit log
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs
+          git diff --cached --quiet && exit 0
+          git commit -m "Telegram log $(TZ=Asia/Kolkata date +%F)"
+          git pull --rebase --autostash
+          git push

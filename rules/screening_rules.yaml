@@ -1,0 +1,85 @@
+# ------------------------------------------------------------------
+# Indian Stock Screener - screening rules
+# Edit thresholds here; no code changes needed.
+# Percent values are plain numbers (15 = 15%).
+# ------------------------------------------------------------------
+
+universe:
+  exchanges: [NSE, BSE]          # BSE adds BSE-only listings (deduped by ISIN)
+  nse_series: [EQ, BE, BZ]       # NSE series to include
+  extra_file: data/universe_extra.csv   # optional: symbol,name,exchange,isin
+  limit: 0                       # 0 = no limit (use --limit for quick tests)
+
+data:
+  provider: screener             # screener | csv  (csv = data/screener_export.csv)
+  prefer_consolidated: true
+  throttle_seconds: 1.5          # polite delay between Screener requests
+  cache_max_age_days: 7          # fundamentals are quarterly; refresh weekly
+  max_fetch_per_run: 900         # cap on pages fetched per run (~25 min)
+  use_nse_bhavcopy: true         # refresh price, P/E, P/B, Mkt Cap daily
+
+tests:
+  profitability:                 # Test 1
+    years: 10
+    min_years_required: 5        # need at least this many years of ROE data
+    roe_avg_min: 15
+    roe_each_year_min: 15
+  valuation:                     # Test 2
+    pe_max: 25
+    pb_max: 3
+  competitive_advantage:         # Test 3
+    roce_min: 18
+    opm_years: 5
+    opm_tolerance_pp: 2.0        # latest OPM may sit this far below its average
+    opm_min_slope_pp: -0.5       # trend (pp per year) must be at least this
+  growth:                        # Test 4
+    years: 3
+    sales_cagr_min: 15
+    pat_cagr_min: 15
+  balance_sheet:                 # Test 5
+    de_max: 0.5
+  cash_flow:                     # Test 6
+    consecutive_years: 5         # FCF proxy = CFO + CFI
+  financial_safety:              # Test 7
+    altman_z_min: 3.0
+    pledge_max: 20
+    pledge_unknown_counts_as_pass: true   # free pledge data is patchy
+
+financials:                      # Banks / NBFCs / insurers
+  name_keywords: [bank, finance, financial, nbfc, housing fin, capital, credit, lending, insurance]
+  force_financial: []            # tickers to always treat as financial
+  force_non_financial: []        # tickers to never treat as financial
+  roa_min: 1.2                   # replaces ROCE in Test 3
+  nim_min: 3.0                   # replaces OPM in Test 3 (proxy if not supplied)
+  gnpa_max: 3.0                  # replaces D/E in Test 5
+  car_min: 15.0                  # replaces D/E in Test 5
+  not_applicable_counts_as_pass: true    # Test 6 (FCF) and Altman Z are N/A for lenders
+  metrics_file: rules/bank_metrics.csv   # GNPA / CAR / NIM you supply
+
+red_flags:
+  pledge_max: 20
+  rpt_max_pct_revenue: 5
+  manual_file: rules/manual_flags.csv
+  nse_asm_urls:                  # unofficial NSE endpoints; failures are logged and skipped
+    - https://www.nseindia.com/api/reportASM
+    - https://www.nseindia.com/api/reportGSM
+  exclude_flagged_from_top10: true
+
+status:
+  green_min_tests: 7
+  yellow_min_tests: 5
+
+missing_data_counts_as_fail: true
+
+output:
+  top_n: 10
+  sheet_title_prefix: "Indian Stock Screener"
+  keep_last_n_tabs: 30           # older daily tabs are deleted (Sheets has a 10M-cell cap)
+
+llm:
+  provider: auto                 # auto | gemini | groq
+  gemini_model: gemini-2.5-flash
+  groq_model: llama-3.3-70b-versatile
+
+schedule:
+  skip_weekends: false

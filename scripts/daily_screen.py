@@ -1,0 +1,143 @@
+"""Daily Indian stock screen.
+
+  python scripts/daily_screen.py                 # full run (network)
+  python scripts/daily_screen.py --demo          # offline, synthetic data
+  python scripts/daily_screen.py --limit 50      # quick test on 50 stocks
+  python scripts/daily_screen.py --send-telegram # also send Telegram now
+
+Outputs: output/{date}_results.csv, output/{date}_top10.json, logs/{date}.txt,
+and a Google Sheet tab when GOOGLE_CREDENTIALS + GSHEET_ID are set.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime
+
+import pandas as pd
+
+from common import DISCLAIMER, IST, OUTPUT_DIR, load_rules, resolve, setup_logging, today_ist
+import data_sources as ds
+from screening import (TEST_COLS, apply_bank_overrides, apply_red_flags,
+                       compute_metrics, rank, screen, top_picks)
+
+
+def gather(cfg, args, log) -> tuple[dict, set]:
+    """Return ({symbol: record}, asm_gsm_symbols)."""
+    if args.demo:
+        from demo_data import demo_universe
+        log.info("DEMO mode: synthetic data, no network")
+        return demo_universe(), set()
+
+    if cfg["data"]["provider"] == "csv":
+        path = resolve("data/screener_export.csv")
+        log.info("CSV provider: %s", path)
+        records = ds.load_csv_export(path)
+    else:
+        session = ds.make_session()
+        uni = ds.fetch_universe(cfg, session)
+        limit = args.limit or cfg["universe"].get("limit") or 0
+        if limit:
+            uni = uni.head(limit)
+        cache = ds.load_cache()
+        cache = ds.refresh_fundamentals(uni, cache, cfg, args.max_fetch, session)
+        ds.save_cache(cache)
+        records = {s: cache[s] for s in uni["symbol"] if s in cache}
+        missing = len(uni) - len(records)
+        if missing:
+            log.info("%d stocks not yet cached (picked up in later runs)", missing)
+
+        if cfg["data"]["use_nse_bhavcopy"]:
+            prices, _ = ds.fetch_nse_prices(session)
+            for sym, rec in records.items():
+                px = prices.get(sym)
+                if px and rec.get("price"):
+                    if rec.get("mcap"):
+                        rec["mcap"] = rec["mcap"] * px / rec["price"]
+                    rec["price"] = float(px)
+                    rec["price_refreshed"] = True
+
+    asm = set() if args.demo else ds.fetch_asm_gsm(cfg["red_flags"]["nse_asm_urls"])
+    return records, asm
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--demo", action="store_true", help="offline synthetic data")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--max-fetch", type=int, default=None)
+    ap.add_argument("--date", default=today_ist())
+    ap.add_argument("--no-sheet", action="store_true")
+    ap.add_argument("--send-telegram", action="store_true")
+    ap.add_argument("--rules", default=None)
+    args = ap.parse_args(argv)
+
+    date = args.date
+    log = setup_logging(date)
+    cfg = load_rules(args.rules)
+    t0 = time.time()
+    log.info("=== Indian Stock Screener run %s ===", date)
+
+    if cfg["schedule"].get("skip_weekends") and datetime.now(IST).weekday() >= 5:
+        log.info("Weekend - skipping per config")
+        return 0
+
+    records, asm = gather(cfg, args, log)
+    if not records:
+        log.error("No fundamentals available; aborting")
+        return 1
+
+    rows = []
+    for sym, rec in records.items():
+        try:
+            rows.append(compute_metrics(rec, cfg))
+        except Exception as e:  # noqa: BLE001 - one bad page must not kill the run
+            log.warning("metrics failed for %s: %s", sym, e)
+    df = pd.DataFrame(rows)
+
+    df = apply_bank_overrides(df, ds.load_override_csv(cfg["financials"]["metrics_file"]))
+    manual = ds.load_override_csv(cfg["red_flags"]["manual_file"])
+    if args.demo:
+        manual = pd.DataFrame([{"ticker": "DEMOPLDG", "pledge_pct": 35,
+                                "auditor_resigned": "false", "rpt_pct_revenue": 0,
+                                "asm_gsm": "false"}])
+    df = apply_red_flags(df, cfg, asm, manual)
+    df = rank(screen(df, cfg), cfg)
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUTPUT_DIR / f"{date}_results.csv", index=False)
+    picks = top_picks(df, cfg)
+    payload = {"date": date, "generated_at": datetime.now(IST).isoformat(timespec="seconds"),
+               "universe_screened": len(df), "demo": args.demo, "disclaimer": DISCLAIMER,
+               "picks": json.loads(picks.to_json(orient="records"))}
+    (OUTPUT_DIR / f"{date}_top10.json").write_text(json.dumps(payload, indent=2))
+
+    counts = df["Final Status"].value_counts().to_dict()
+    log.info("Screened %d | Green %d | Yellow %d | Red %d | flagged %d",
+             len(df), counts.get("Green", 0), counts.get("Yellow", 0), counts.get("Red", 0),
+             int((df["Red Flags"] != "").sum()))
+    for col in TEST_COLS:
+        log.info("  %-16s pass=%d", col, int((df[col] == "PASS").sum()))
+    log.info("Top picks: %s", ", ".join(picks["Ticker"]) or "none")
+
+    if not args.no_sheet:
+        try:
+            from gsheet_writer import write_results
+            url = write_results(df, date, cfg)
+            if url:
+                log.info("Sheet: %s", url)
+        except Exception as e:  # noqa: BLE001
+            log.error("Google Sheets write failed: %s", e)
+
+    if args.send_telegram:
+        import telegram_bot
+        telegram_bot.main(["--date", date])
+
+    log.info("Done in %.0fs", time.time() - t0)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
