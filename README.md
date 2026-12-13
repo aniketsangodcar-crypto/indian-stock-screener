@@ -59,7 +59,7 @@ Each run adds a tab named **`Indian Stock Screener - YYYY-MM-DD`** (Green = 7/7,
 3. Chat ID: `@yourchannelname` for a public channel, or for a private one post a message, open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the `-100…` id.
 
 ### 3. Free LLM key (for the one-liners)
-- **Gemini:** [Google AI Studio](https://aistudio.google.com/apikey) → *Create API key* (starts `AIza…`). Default model `gemini-2.5-flash` (Gemini 1.5 Flash has been retired; change the model in the YAML if needed).
+- **Gemini:** [Google AI Studio](https://aistudio.google.com/apikey) → *Create API key* (starts `AIza…`). Tries `gemini-flash-latest` first, then older names listed in the YAML.
 - **Groq:** [console.groq.com/keys](https://console.groq.com/keys) (starts `gsk_…`). Default model `llama-3.3-70b-versatile`.
 
 The provider is auto-detected from the key prefix. Without a key, rule-based reasons are used.

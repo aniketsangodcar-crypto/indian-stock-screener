@@ -78,7 +78,7 @@ output:
 
 llm:
   provider: auto                 # auto | gemini | groq
-  gemini_model: gemini-2.5-flash
+  gemini_model: [gemini-flash-latest, gemini-3-flash-preview, gemini-2.5-flash, gemini-flash-lite-latest]   # tried in order
   groq_model: llama-3.3-70b-versatile
 
 schedule:

@@ -38,15 +38,23 @@ def _call(cfg: dict, key: str, prompt: str) -> str:
             timeout=60)
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
-    model = cfg["llm"]["gemini_model"]
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"x-goog-api-key": key},
-        json={"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"temperature": 0.3}},
-        timeout=60)
-    r.raise_for_status()
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    models = cfg["llm"]["gemini_model"]
+    models = [models] if isinstance(models, str) else models
+    last = None
+    for model in models:  # first model that exists wins (Google retires names over time)
+        r = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={"x-goog-api-key": key},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"temperature": 0.3}},
+            timeout=60)
+        if r.status_code == 404:
+            log.warning("Gemini model %s not found, trying next", model)
+            last = r
+            continue
+        r.raise_for_status()
+        return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    last.raise_for_status()
 
 
 def one_liners(picks: list[dict], cfg: dict, fallback) -> dict[str, str]:
