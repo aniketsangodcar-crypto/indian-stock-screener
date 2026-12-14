@@ -1,0 +1,39 @@
+19:56:52 INFO === Indian Stock Screener run 2026-12-15 ===
+19:56:54 INFO NSE universe: 2661
+19:56:55 INFO BSE universe: 5287
+19:56:55 INFO Universe after dedupe: 5417 stocks
+19:56:55 INFO Fetching 900 stale/missing stocks from Screener.in
+19:58:35 INFO   progress 50/900 (ok=47 fail=3)
+20:00:18 INFO   progress 100/900 (ok=97 fail=3)
+20:02:02 INFO   progress 150/900 (ok=146 fail=4)
+20:03:46 INFO   progress 200/900 (ok=194 fail=6)
+20:05:31 INFO   progress 250/900 (ok=238 fail=12)
+20:07:13 INFO   progress 300/900 (ok=287 fail=13)
+20:08:56 INFO   progress 350/900 (ok=336 fail=14)
+20:10:39 INFO   progress 400/900 (ok=384 fail=16)
+20:12:24 INFO   progress 450/900 (ok=430 fail=20)
+20:14:08 INFO   progress 500/900 (ok=476 fail=24)
+20:15:50 INFO   progress 550/900 (ok=525 fail=25)
+20:17:34 INFO   progress 600/900 (ok=572 fail=28)
+20:19:18 INFO   progress 650/900 (ok=617 fail=33)
+20:21:04 INFO   progress 700/900 (ok=659 fail=41)
+20:22:47 INFO   progress 750/900 (ok=674 fail=76)
+20:24:38 INFO   progress 800/900 (ok=704 fail=96)
+20:26:26 INFO   progress 850/900 (ok=740 fail=110)
+20:26:59 WARNING 429 from https://www.screener.in/company/543738/, sleeping 30s
+20:28:44 INFO   progress 900/900 (ok=777 fail=123)
+20:28:48 INFO Screener fetch done: ok=777 fail=123
+20:28:50 INFO 705 stocks not yet cached (picked up in later runs)
+20:28:50 INFO NSE bhavcopy 2026-12-14: 3461 prices
+20:28:51 INFO ASM/GSM symbols: 232
+20:28:53 INFO Screened 4712 | Green 0 | Yellow 148 | Red 4564 | flagged 181
+20:28:53 INFO   T1_Profitability pass=164
+20:28:53 INFO   T2_Valuation     pass=1081
+20:28:53 INFO   T3_Moat          pass=878
+20:28:53 INFO   T4_Growth        pass=858
+20:28:53 INFO   T5_BalanceSheet  pass=2703
+20:28:53 INFO   T6_CashFlow      pass=495
+20:28:53 INFO   T7_Safety        pass=2282
+20:28:53 INFO Top picks: SOLARWORLD, OSWALPUMPS, GKENERGY, SRM, MUTHOOTFIN, CHOLAHLDNG, VEEDOL, PETRONET, ARIES, DHANUKA
+20:28:53 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+20:28:53 INFO Done in 1921s
