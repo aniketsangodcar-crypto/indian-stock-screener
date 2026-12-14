@@ -37,3 +37,5 @@
 20:28:53 INFO Top picks: SOLARWORLD, OSWALPUMPS, GKENERGY, SRM, MUTHOOTFIN, CHOLAHLDNG, VEEDOL, PETRONET, ARIES, DHANUKA
 20:28:53 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 20:28:53 INFO Done in 1921s
+20:30:17 WARNING LLM call failed (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)); using rule-based reasons
+20:30:19 INFO Telegram message sent (10 picks)
