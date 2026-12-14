@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: daily-screen
@@ -79,6 +80,12 @@ jobs:
           git pull --rebase --autostash
           git push
 
+      - name: Republish the site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed"
+
   telegram:
     needs: [screen]
     if: ${{ !cancelled() && (github.event.schedule == '0 4 * * *' || (github.event_name == 'workflow_dispatch' && inputs.task != 'screen')) }}
@@ -113,3 +120,9 @@ jobs:
           git commit -m "Telegram log $(TZ=Asia/Kolkata date +%F)"
           git pull --rebase --autostash
           git push
+
+      - name: Republish the site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed"
