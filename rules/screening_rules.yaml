@@ -22,8 +22,9 @@ tests:
   profitability:                 # Test 1
     years: 10
     min_years_required: 5        # need at least this many years of ROE data
-    roe_avg_min: 15
+    roe_median_min: 15           # median, not mean: one freak pre-IPO year can't inflate it
     roe_each_year_min: 15
+    roe_latest_min: 15
   valuation:                     # Test 2
     pe_max: 25
     pb_max: 3
@@ -56,8 +57,17 @@ financials:                      # Banks / NBFCs / insurers
   not_applicable_counts_as_pass: true    # Test 6 (FCF) and Altman Z are N/A for lenders
   metrics_file: rules/bank_metrics.csv   # GNPA / CAR / NIM you supply
 
+gates:                           # hard filters for the Top 10, applied after the 7 tests
+  cfo_pat_min: 0.7               # cash from operations / net profit, summed over cfo_pat_years
+  cfo_pat_years: 3
+  min_listed_years: 5            # years of public shareholding data (proxy for listing age)
+  unknown_listing_is_young: true
+  young_top_n: 5                 # young / SME names go to a separate watch list, not the Top 10
+
 red_flags:
   pledge_max: 20
+  debtor_days_max: 120           # receivables above this many days of sales
+  debtor_days_rise_max: 30       # or up by more than this vs 3 years ago
   rpt_max_pct_revenue: 5
   manual_file: rules/manual_flags.csv
   nse_asm_urls:                  # unofficial NSE endpoints; failures are logged and skipped

@@ -16,7 +16,8 @@ def _grow(start, rate, n, noise=0.0, rnd=None):
 
 def make_record(symbol, name, *, sales0=1000, g=0.18, opm=22.0, opm_drift=0.0,
                 roe=0.22, de=0.1, fcf_pos=True, pe=18, pb_mult=None, promoter=60.0,
-                financial=False, rnd=None, industry="Demo Industry"):
+                financial=False, rnd=None, industry="Demo Industry", listed_years=10,
+                cfo_ratio=1.1, debtor_days=60):
     rnd = rnd or random.Random(symbol)
     n = len(YEARS)
     sales = _grow(sales0, g, n, 0.02, rnd)
@@ -31,7 +32,7 @@ def make_record(symbol, name, *, sales0=1000, g=0.18, opm=22.0, opm_drift=0.0,
     total = [round(e + b + l, 2) for e, b, l in zip(equity, borrow, other_l)]
     interest = [round(b * 0.09, 2) for b in borrow]
     pbt = [round(p / 0.75, 2) for p in net]
-    cfo = [round(p * 1.1, 2) for p in net]
+    cfo = [round(p * cfo_ratio, 2) for p in net]
     cfi = [round(-p * (0.5 if fcf_pos else 1.6), 2) for p in net]
     shares = 100.0
     eps_ttm = net[-1] * 1.05 / shares
@@ -58,6 +59,8 @@ def make_record(symbol, name, *, sales0=1000, g=0.18, opm=22.0, opm_drift=0.0,
         "cf": {"labels": YEARS, "cfo": cfo, "cfi": cfi},
         "roce_hist": {"labels": YEARS, "values": [round(roe * 100 * 1.2, 1)] * n},
         "promoter_pct": promoter, "pledge_pct": None,
+        "promoter_hist": {"labels": YEARS[-listed_years:], "values": [promoter] * listed_years},
+        "debtor_hist": {"labels": YEARS, "values": [debtor_days] * n},
     }
 
 

@@ -113,3 +113,51 @@ def test_target_price_math():
     loss = compute(pd.Series({"Price": 50.0, "P/E": None, "P/B": 1.0}), CFG)
     assert loss["Target Price"] is None and "No model target" in loss["Path"]
 
+
+
+# ---------------------------------------------------------------- gates & flags
+def test_cash_gate_and_young_list():
+    from screening import young_picks
+    recs = [make_record("GOOD", "Good", pe=12),
+            make_record("NOCASH", "No Cash", pe=12, cfo_ratio=0.3),       # profits not turning to cash
+            make_record("YOUNG", "Young IPO", pe=12, listed_years=2)]
+    df = pd.DataFrame([compute_metrics(r, CFG) for r in recs])
+    df = screen(apply_red_flags(df, CFG, set(), pd.DataFrame()), CFG)
+    m = df.set_index("Ticker")
+    assert round(m.loc["NOCASH", "CFO/PAT"], 1) == 0.3 and bool(m.loc["YOUNG", "Young/SME"])
+    assert list(top_picks(df, CFG)["Ticker"]) == ["GOOD"]
+    assert list(young_picks(df, CFG)["Ticker"]) == ["YOUNG"]
+
+
+def test_sme_series_is_young():
+    rec = make_record("SMEX", "Sme", pe=12)
+    rec["nse_series"] = "SM"
+    assert compute_metrics(rec, CFG)["Young/SME"] is True
+
+
+def test_roe_uses_median_not_mean():
+    rec = make_record("SPIKE", "Spike", pe=12)
+    m = compute_metrics(rec, CFG)
+    assert m["ROE Median"] is not None and abs(m["ROE Median"] - 22) < 2
+
+
+def test_receivable_days_flag():
+    df = pd.DataFrame([compute_metrics(make_record("SLOWPAY", "Slow", pe=12, debtor_days=200), CFG)])
+    flags = apply_red_flags(df, CFG, set(), pd.DataFrame()).iloc[0]["Red Flags"]
+    assert "Receivables 200 days" in flags
+
+
+def test_growth_cap_is_flagged():
+    from target import compute
+    r = pd.Series({"Price": 100.0, "P/E": 8.0, "P/B": 2.0, "Sales CAGR": 80.0, "PAT CAGR": 60.0,
+                   "ROE Median": 30.0, "ROE": 30.0, "Is Financial": False, "Red Flags": ""})
+    t = compute(r, CFG)
+    assert t["Growth Capped"] and t["Growth Used"] == 25 and "ceiling" in t["Path"]
+    assert not compute(pd.Series({**r.to_dict(), "Sales CAGR": 10.0}), CFG)["Growth Capped"]
+
+
+def test_pledge_parsed_from_cons():
+    html_ = SCREENER_HTML.replace("</html>", '<section id="analysis"><div class="cons"><ul>'
+                                  "<li>Promoters have pledged 34.5% of their holding.</li>"
+                                  "</ul></div></section></html>")
+    assert parse_screener_html(html_, "T")["pledge_pct"] == 34.5

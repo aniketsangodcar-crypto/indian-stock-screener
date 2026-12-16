@@ -186,7 +186,7 @@ footer{border-top:1px solid var(--line);padding:20px 24px;font-size:12px;color:v
   </div>
 
   <section class="about" id="method">
-    <div><b>The 7 checks</b>Profit (10-yr ROE &gt; 15%, no year below), Value (P/E &lt; 25, P/B &lt; 3), Moat (ROCE &gt; 18%, steady margins), Growth (3-yr sales &amp; profit &gt; 15%), Debt (D/E &lt; 0.5), Cash (5 yrs positive FCF), Safety (Altman Z &gt; 3, pledge &lt; 20%).</div>
+    <div><b>The 7 checks</b>Profit (10-yr ROE &gt; 15%, no year below), Value (P/E &lt; 25, P/B &lt; 3), Moat (ROCE &gt; 18%, steady margins), Growth (3-yr sales &amp; profit &gt; 15%), Debt (D/E &lt; 0.5), Cash (5 yrs positive FCF), Safety (Altman Z &gt; 3, pledge &lt; 20%). <b>Top 10 gates:</b> 3-yr CFO/PAT ≥ 0.7, listed ≥ 5 yrs and not SME, receivables not stretched.</div>
     <div><b>Banks &amp; NBFCs</b>Moat uses ROA &gt; 1.2% and NIM &gt; 3%; Debt uses GNPA &lt; 3% and capital adequacy &gt; 15%. Cash flow doesn't apply to lenders.</div>
     <div><b>Model target</b>2-year forward EPS × exit P/E. Exit P/E is today's, unless that's above what growth justifies (1.5 × growth %), then it eases half-way. Banks &amp; NBFCs add a book-value check. Bear/bull: growth ±5 pts, P/E ±20%. Loss-makers get no target.</div>
     <div><b>Quality score</b>0–100: 70% from checks passed, 30% from rank on ROCE, P/E and P/B. Red flags: pledge &gt; 20%, auditor exit, related-party &gt; 5%, ASM/GSM list.</div>
@@ -216,7 +216,9 @@ function highlights(r){
   const h=[];
   if(r["Is Financial"]&&ok(r.ROA)&&r.ROA>1.2)h.push(`ROA ${num(r.ROA)}%`);
   if(!r["Is Financial"]&&ok(r.ROCE)&&r.ROCE>=20)h.push(`ROCE ${num(r.ROCE,0)}%`);
-  if(ok(r["ROE Avg"])&&r["ROE Avg"]>=18)h.push(`10y ROE ${num(r["ROE Avg"],0)}%`);
+  const roeM=ok(r["ROE Median"])?r["ROE Median"]:r["ROE Avg"];
+  if(ok(roeM)&&roeM>=18)h.push(`ROE median ${num(roeM,0)}%`);
+  if(ok(r["CFO/PAT"])&&r["CFO/PAT"]>=1)h.push(`Cash ${num(r["CFO/PAT"],1)}x profit`);
   if(ok(r["D/E"])&&r["D/E"]<0.1&&!r["Is Financial"])h.push("Near debt-free");
   if(ok(r["PAT CAGR"])&&r["PAT CAGR"]>=15)h.push(`Profit +${num(r["PAT CAGR"],0)}%/yr`);
   else if(ok(r["Sales CAGR"])&&r["Sales CAGR"]>=15)h.push(`Sales +${num(r["Sales CAGR"],0)}%/yr`);
@@ -290,13 +292,13 @@ function rangeBar(r){
 function detail(r){
   const e=r["From Earnings %"],rr=r["From Rerating %"],tot=Math.abs(e||0)+Math.abs(rr||0)||1;
   const kv=[["Price ₹",num(r.Price,2)],["Day change",sg(r["Change %"],2)],["Mkt cap ₹Cr",num(r["Mkt Cap"],0)],["Sector",esc(sector(r))],
-    ["P/E · P/B",`${num(r["P/E"])} · ${num(r["P/B"])}`],["ROE now · 10y",`${pc(r.ROE)} · ${pc(r["ROE Avg"])}`],["ROCE",pc(r.ROCE)],["D/E",num(r["D/E"],2)],
+    ["P/E · P/B",`${num(r["P/E"])} · ${num(r["P/B"])}`],["ROE now · median",`${pc(r.ROE)} · ${pc(r["ROE Median"]??r["ROE Avg"])}`],["CFO/PAT 3y",ok(r["CFO/PAT"])?num(r["CFO/PAT"],2)+"x":"–"],["Receivable days",num(r["Debtor Days"],0)],["Listed yrs",r["Young/SME"]?`${r["Listed Years"]??"?"} (young/SME)`:(r["Listed Years"]??"–")],["ROCE",pc(r.ROCE)],["D/E",num(r["D/E"],2)],
     ["Sales · PAT 3y",`${sg(r["Sales CAGR"],0)} · ${sg(r["PAT CAGR"],0)}`],["FCF+ years",num(r["FCF Streak"],0)],["Altman Z",num(r["Altman Z"])],["Promoter",pc(r["Promoter Holding"])]];
   if(r["Is Financial"])kv.push(["ROA · NIM",`${pc(r.ROA)} · ${pc(r.NIM)}`],["GNPA · CAR",`${pc(r.GNPA)} · ${pc(r.CAR)}`]);
   const lab={PASS:"Pass",FAIL:"Fail",NA:"No data","N/A":"N/A"};
   return `<tr class="detail"><td colspan="10"><div class="dw" style="width:${dw()}px"><div class="dg">
    <div><h4>${ok(r["Upside %"])&&r["Upside %"]<0?"Model value · 2 years":"Path to target · 2 years"}</h4>
-     ${ok(r["Target Price"])?`<div class="tp"><span class="a">CMP ${rs(r.Price,1)}</span><span>→</span><span class="b">${rs(r["Target Price"])}</span><span class="upx ${r["Upside %"]<0?"neg":""}">${sg(r["Upside %"])}</span></div>${r["Upside %"]<0?`<p class="small" style="color:var(--warn);margin:6px 0 0">Price is above the model value — expensive on these assumptions</p>`:""}${rangeBar(r)}
+     ${ok(r["Target Price"])?`<div class="tp"><span class="a">CMP ${rs(r.Price,1)}</span><span>→</span><span class="b">${rs(r["Target Price"])}</span><span class="upx ${r["Upside %"]<0?"neg":""}">${sg(r["Upside %"])}</span>${r["Growth Capped"]?'<span class="small" style="color:var(--warn)"> · growth capped</span>':""}</div>${r["Upside %"]<0?`<p class="small" style="color:var(--warn);margin:6px 0 0">Price is above the model value — expensive on these assumptions</p>`:""}${rangeBar(r)}
      ${ok(e)?`<div class="dec"><i style="width:${Math.abs(e)/tot*100}%;background:var(--green)"></i><i style="width:${Math.abs(rr||0)/tot*100}%;background:${(rr||0)>=0?"#a9d3c1":"#dbb08c"}"></i></div>
      <div class="small">Earnings growth ${sg(e,0)} · P/E change${r["Is Financial"]?" &amp; book check":""} ${sg(rr,0)}</div>`:""}
      <div class="kv" style="margin-top:12px"><div><span>Growth assumed</span>${num(r["Growth Used"],0)}%/yr</div><div><span>Exit P/E</span>${num(r["Exit PE"])}</div><div><span>EPS now → 2y</span>${ok(r["P/E"])&&r["P/E"]>0?rs(r.Price/r["P/E"],1):"–"} → ${rs(r["Fwd EPS"],1)}</div></div>`:'<p class="small">No model target — no positive earnings to project.</p>'}

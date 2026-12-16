@@ -146,6 +146,31 @@ def compute_metrics(rec: dict, cfg: dict) -> dict:
             if _ok(rev) and _ok(it):
                 nim = (rev - it) / avg_ta * 100
 
+    # Cash conversion: sum(CFO) / sum(PAT) over the last N years with both figures
+    gates = cfg.get("gates", {})
+    n_cp = gates.get("cfo_pat_years", 3)
+    cfo_map = _by_label(cf.get("labels"), cf.get("cfo"))
+    cp_years = [l for l in labels if l in cfo_map and l in np_map][-n_cp:]
+    cfo_pat = None
+    if len(cp_years) == n_cp:
+        pat_sum = sum(np_map[l] for l in cp_years)
+        if pat_sum > 0:
+            cfo_pat = sum(cfo_map[l] for l in cp_years) / pat_sum
+
+    # Listing age: shareholding patterns exist only after listing (pre-IPO P&L years don't count)
+    yearly = _last((rec.get("promoter_hist") or {}).get("values"))
+    listed_years = len(yearly) if rec.get("promoter_hist") is not None else None
+    series = rec.get("nse_series") or ""
+    sme = series in ("SM", "ST")
+    min_listed = gates.get("min_listed_years", 5)
+    young = sme or (listed_years < min_listed if listed_years is not None
+                    else gates.get("unknown_listing_is_young", True))
+
+    # Receivable days (Screener ratios), latest and change vs 3 years earlier
+    dd = _last((rec.get("debtor_hist") or {}).get("values"))
+    dd_latest = dd[-1] if dd else None
+    dd_chg = dd[-1] - dd[-4] if len(dd) >= 4 else None
+
     g = t["growth"]["years"]
     return {
         "Stock Name": rec.get("name"), "Ticker": rec.get("symbol"),
@@ -156,8 +181,11 @@ def compute_metrics(rec: dict, cfg: dict) -> dict:
         "D/E": de, "Promoter Holding": rec.get("promoter_pct"),
         "Pledge %": rec.get("pledge_pct"),
         "ROE Avg": float(np.mean(roe_win)) if roe_win else None,
+        "ROE Median": float(np.median(roe_win)) if roe_win else None,
         "ROE Min": float(np.min(roe_win)) if roe_win else None,
         "ROE Years": len(roe_win),
+        "CFO/PAT": cfo_pat, "Listed Years": listed_years, "SME": sme, "Young/SME": young,
+        "Debtor Days": dd_latest, "Debtor Days Chg": dd_chg,
         "OPM Latest": opm[-1] if opm else None,
         "OPM Avg": float(np.mean(opm)) if opm else None,
         "OPM Slope": opm_slope,
@@ -179,8 +207,11 @@ def _metrics_from_flat(rec: dict) -> dict:
         "ROCE": g("Return on capital employed"), "D/E": g("Debt to equity"),
         "Promoter Holding": g("Promoter holding"), "Pledge %": g("Pledged percentage"),
         "ROE Avg": g("Average return on equity 10Years"),
+        "ROE Median": g("Average return on equity 10Years"),  # export has no median
         "ROE Min": g("Average return on equity 10Years"),  # export has no per-year floor
         "ROE Years": 10 if g("Average return on equity 10Years") else 0,
+        "CFO/PAT": None, "Listed Years": None, "SME": False, "Young/SME": False,
+        "Debtor Days": g("Debtor days"), "Debtor Days Chg": None,
         "OPM Latest": g("OPM"), "OPM Avg": g("OPM"), "OPM Slope": 0.0 if g("OPM") else None,
         "Sales CAGR": g("Sales growth 3Years"), "PAT CAGR": g("Profit growth 3Years"),
         "FCF Streak": None, "Altman Z": g("Altman Z Score"),
@@ -217,8 +248,9 @@ def screen(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     for _, r in out.iterrows():
         p, v, ca = t["profitability"], t["valuation"], t["competitive_advantage"]
         roe_ok_years = (r["ROE Years"] or 0) >= p["min_years_required"]
-        t1 = _test((r["ROE Avg"], lambda x: x > p["roe_avg_min"]),
-                   (r["ROE Min"], lambda x: x >= p["roe_each_year_min"]))
+        t1 = _test((r["ROE Median"], lambda x: x > p["roe_median_min"]),
+                   (r["ROE Min"], lambda x: x >= p["roe_each_year_min"]),
+                   (r["ROE"], lambda x: x >= p["roe_latest_min"]))
         if t1 == PASS and not roe_ok_years:
             t1 = NA
         t2 = _test((r["P/E"], lambda x: 0 < x < v["pe_max"]),
@@ -299,6 +331,11 @@ def apply_red_flags(df: pd.DataFrame, cfg: dict, asm_gsm: set, manual: pd.DataFr
             f.append(f"RPT {float(m['rpt_pct_revenue']):.0f}% of revenue")
         if tk in asm_gsm or (m is not None and truthy(m.get("asm_gsm"))):
             f.append("ASM/GSM")
+        dd, ddc = r.get("Debtor Days"), r.get("Debtor Days Chg")
+        if _ok(dd) and dd > rf.get("debtor_days_max", 1e9):
+            f.append(f"Receivables {dd:.0f} days")
+        elif _ok(ddc) and ddc > rf.get("debtor_days_rise_max", 1e9):
+            f.append(f"Receivables +{ddc:.0f} days in 3y")
         flags.append("; ".join(f))
     out["Red Flags"] = flags
     return out
@@ -317,18 +354,44 @@ def rank(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     return out.drop(columns="_o").reset_index(drop=True)
 
 
-def top_picks(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+def _eligible(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Ranked, non-Red, unflagged rows that clear the cash-conversion hard gate."""
     ranked = rank(df, cfg)
     if cfg["red_flags"]["exclude_flagged_from_top10"]:
         ranked = ranked[ranked["Red Flags"] == ""]
     ranked = ranked[ranked["Final Status"] != "Red"]
-    return ranked.head(cfg["output"]["top_n"])
+    gates = cfg.get("gates", {})
+    if "CFO/PAT" in ranked and "cfo_pat_min" in gates:
+        fin = ranked["Is Financial"].astype(bool)   # lender cash flows don't mean the same thing
+        ranked = ranked[fin | (ranked["CFO/PAT"].fillna(-1e9) >= gates["cfo_pat_min"])]
+    return ranked
+
+
+def _young_mask(df: pd.DataFrame) -> pd.Series:
+    if "Young/SME" not in df:
+        return pd.Series(False, index=df.index)
+    return df["Young/SME"].fillna(True).astype(bool)
+
+
+def top_picks(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Top N seasoned listings: passes the cash gate, listed long enough, not SME."""
+    ranked = _eligible(df, cfg)
+    return ranked[~_young_mask(ranked)].head(cfg["output"]["top_n"])
+
+
+def young_picks(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Separate watch list for recent IPOs / SME names that clear the same gates."""
+    ranked = _eligible(df, cfg)
+    return ranked[_young_mask(ranked)].head(cfg.get("gates", {}).get("young_top_n", 5))
 
 
 def reason_fallback(r: pd.Series) -> str:
     bits = []
-    if _ok(r.get("ROE Avg")):
-        bits.append(f"ROE avg {r['ROE Avg']:.0f}%")
+    roe_m = r.get("ROE Median") if _ok(r.get("ROE Median")) else r.get("ROE Avg")
+    if _ok(roe_m):
+        bits.append(f"ROE median {roe_m:.0f}%")
+    if _ok(r.get("CFO/PAT")) and not r.get("Is Financial"):
+        bits.append(f"CFO/PAT {r['CFO/PAT']:.1f}x")
     if _ok(r.get("ROCE")) and not r.get("Is Financial"):
         bits.append(f"ROCE {r['ROCE']:.0f}%")
     if _ok(r.get("P/E")):

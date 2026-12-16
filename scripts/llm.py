@@ -66,7 +66,7 @@ def one_liners(picks: list[dict], cfg: dict, fallback) -> dict[str, dict]:
     if not key or not picks:
         log.info("No GEMINI_API_KEY; using rule-based reasons")
         return reasons
-    fields = ["Ticker", "Stock Name", "Tests Passed", "Price", "P/E", "P/B", "ROE Avg",
+    fields = ["Ticker", "Stock Name", "Tests Passed", "Price", "P/E", "P/B", "ROE Median", "CFO/PAT", "Debtor Days",
               "ROCE", "D/E", "Sales CAGR", "PAT CAGR", "Is Financial", "ROA",
               "Target Price", "Upside %", "Target Bull", "Target Bear", "Growth Used",
               "Exit PE", "From Earnings %", "From Rerating %", "Red Flags",

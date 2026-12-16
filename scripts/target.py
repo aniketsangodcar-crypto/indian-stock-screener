@@ -50,14 +50,16 @@ def compute(r: pd.Series, cfg: dict) -> dict:
     price, pe, pb = r.get("Price"), r.get("P/E"), r.get("P/B")
     out = {k: None for k in ("Target Price", "Upside %", "Target Bull", "Target Bear",
                               "Growth Used", "Exit PE", "Fwd EPS", "From Earnings %",
-                              "From Rerating %", "Path")}
+                              "From Rerating %", "Growth Capped", "Path")}
     if not _ok(price) or price <= 0:
         return out
 
     eps = price / pe if _ok(pe) and pe > 0 else None
     bvps = price / pb if _ok(pb) and pb > 0 else None
     growths = [x for x in (r.get("Sales CAGR"), r.get("PAT CAGR")) if _ok(x)]
-    g = _clamp(min(growths), t["growth_floor"], t["growth_cap"]) if growths else 0.0
+    raw_g = min(growths) if growths else None
+    g = _clamp(raw_g, t["growth_floor"], t["growth_cap"]) if growths else 0.0
+    capped = raw_g is not None and raw_g > t["growth_cap"]
     # Exit P/E: keep today's P/E unless it is above what the growth rate justifies
     # (PEG-style: peg_multiple x growth, within [justified_pe_min, justified_pe_max]);
     # then assume it moves only part of the way back (pe_revert_share).
@@ -65,7 +67,7 @@ def compute(r: pd.Series, cfg: dict) -> dict:
     exit_pe = None
     if _ok(pe) and pe > 0:
         exit_pe = pe - t["pe_revert_share"] * (pe - just_pe) if pe > just_pe else pe
-    roe = r.get("ROE Avg") if _ok(r.get("ROE Avg")) else r.get("ROE")
+    roe = next((r.get(k) for k in ("ROE Median", "ROE Avg", "ROE") if _ok(r.get(k))), None)
 
     def blend(g_, pe_):
         ev, fwd = _earnings_value(eps, g_, pe_, n)
@@ -92,6 +94,9 @@ def compute(r: pd.Series, cfg: dict) -> dict:
 
     yr = "year" if n == 1 else f"{n} years"
     bits = []
+    if capped:
+        bits.append(f"Growth capped at {t['growth_cap']:.0f}%/yr (history shows ~{raw_g:.0f}%), "
+                    "so this target is the model's ceiling, not a forecast")
     if eps:
         bits.append(f"Needs profit growth of ~{g:.0f}%/yr for {yr} (EPS ₹{eps:.1f} → ₹{fwd:.1f})")
         if exit_pe and _ok(pe) and exit_pe < pe - 0.5:
@@ -115,7 +120,8 @@ def compute(r: pd.Series, cfg: dict) -> dict:
 
     out.update({"Target Price": base, "Upside %": upside, "Target Bull": bull, "Target Bear": bear,
                 "Growth Used": g, "Exit PE": exit_pe, "Fwd EPS": fwd,
-                "From Earnings %": earn_part, "From Rerating %": rerate, "Path": path})
+                "From Earnings %": earn_part, "From Rerating %": rerate,
+                "Growth Capped": capped, "Path": path})
     return out
 
 

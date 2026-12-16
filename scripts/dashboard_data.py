@@ -16,12 +16,13 @@ from common import DISCLAIMER, ROOT
 DOCS_DATA = ROOT / "docs" / "data"
 KEEP_DAYS = 60
 COLS = ["Stock Name", "Ticker", "Industry", "Is Financial", "Mkt Cap", "Price", "Change %", "P/E", "P/B",
-        "ROE", "ROE Avg", "ROCE", "D/E", "Promoter Holding", "Sales CAGR", "PAT CAGR",
-        "FCF Streak", "Altman Z", "ROA", "NIM", "GNPA", "CAR",
+        "ROE", "ROE Avg", "ROE Median", "ROCE", "D/E", "Promoter Holding", "Sales CAGR", "PAT CAGR",
+        "FCF Streak", "CFO/PAT", "Listed Years", "Young/SME", "Debtor Days", "Pledge %",
+        "Altman Z", "ROA", "NIM", "GNPA", "CAR",
         "T1_Profitability", "T2_Valuation", "T3_Moat", "T4_Growth", "T5_BalanceSheet",
         "T6_CashFlow", "T7_Safety", "Tests Passed", "Final Status", "Red Flags", "Score",
         "Target Price", "Upside %", "Target Bull", "Target Bear", "Growth Used", "Exit PE",
-        "Fwd EPS", "From Earnings %", "From Rerating %", "Path"]
+        "Fwd EPS", "From Earnings %", "From Rerating %", "Growth Capped", "Path"]
 
 
 def _clean(v):

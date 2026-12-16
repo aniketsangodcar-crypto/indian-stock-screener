@@ -220,6 +220,12 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
 
     sales = pick(pl, "Sales", "Revenue")
     promoters = pick(shp, "Promoters")
+    pledge = None
+    for li in soup.select("#analysis li, .pros li, .cons li"):
+        m = re.search(r"pledged\s+([\d.]+)\s*%", li.get_text(" ", strip=True), re.I)
+        if m:
+            pledge = float(m.group(1))
+            break
     return {
         "symbol": symbol,
         "name": h1.get_text(strip=True) if h1 else symbol,
@@ -262,7 +268,8 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
         "roce_hist": {"labels": rt_h, "values": pick(rt, "ROCE %") or []},
         "promoter_pct": next((v for v in reversed(promoters) if v is not None), None)
         if promoters else None,
-        "pledge_pct": None,
+        "pledge_pct": pledge,
+        "debtor_hist": {"labels": rt_h, "values": pick(rt, "Debtor Days") or []},
         "promoter_hist": {"labels": yshp_h, "values": pick(yshp, "Promoters") or []},
     }
 
@@ -331,7 +338,7 @@ def load_csv_export(path) -> dict:
 
 # ---------------------------------------------------------------- prices
 def fetch_nse_prices(session=None, max_back=7) -> tuple[dict, str | None]:
-    """Latest NSE bhavcopy {symbol: (close, previous close)}."""
+    """Latest NSE bhavcopy {symbol: (close, previous close, series)}; SM/ST = SME board."""
     session = session or make_session()
     now = datetime.now(IST)
     for back in range(0, max_back + 1):
@@ -346,7 +353,8 @@ def fetch_nse_prices(session=None, max_back=7) -> tuple[dict, str | None]:
         df = df[df["SctySrs"].isin(["EQ", "BE", "BZ", "SM", "ST"])]
         log.info("NSE bhavcopy %s: %d prices", d.date(), len(df))
         prev = df["PrvsClsgPric"] if "PrvsClsgPric" in df else [None] * len(df)
-        return ({s: (c, p) for s, c, p in zip(df["TckrSymb"], df["ClsPric"], prev)},
+        return ({s: (c, p, sr) for s, c, p, sr in
+                 zip(df["TckrSymb"], df["ClsPric"], prev, df["SctySrs"])},
                 str(d.date()))
     log.warning("NSE bhavcopy unavailable; using cached prices")
     return {}, None

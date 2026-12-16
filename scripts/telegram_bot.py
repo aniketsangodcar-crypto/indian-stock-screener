@@ -32,7 +32,8 @@ def latest_picks(date: str):
     return f.name.split("_")[0], json.loads(f.read_text())
 
 
-def build_message(date: str, data_date: str, picks: list[dict], reasons: dict) -> str:
+def build_message(date: str, data_date: str, picks: list[dict], reasons: dict,
+                  young: list[dict] | None = None) -> str:
     nice = datetime.strptime(date, "%Y-%m-%d").strftime("%d %b %Y")
     lines = [f"📈 <b>Top {len(picks)} Value Picks for {nice}</b>"]
     if data_date != date:
@@ -49,10 +50,17 @@ def build_message(date: str, data_date: str, picks: list[dict], reasons: dict) -
                      f"({html.escape(str(p['Ticker']))}) · {p['Tests Passed']}/7")
         cmp_, tgt, up = p.get("Price"), p.get("Target Price"), p.get("Upside %")
         if cmp_ and tgt:
-            lines.append(f"    CMP ₹{cmp_:,.1f} → model target ₹{tgt:,.0f} ({up:+.0f}%, 2y)")
+            cap = ", growth capped" if p.get("Growth Capped") else ""
+            lines.append(f"    CMP ₹{cmp_:,.1f} → model target ₹{tgt:,.0f} ({up:+.0f}%, 2y{cap})")
         lines.append(f"    {html.escape(note.get('why', ''))}")
         if note.get("path"):
             lines.append(f"    <i>Path: {html.escape(note['path'])}</i>")
+    if young:
+        lines += ["", "🌱 <b>Young / SME watch</b> <i>(listed &lt; 5y or SME board; higher risk)</i>"]
+        for p in young:
+            cfo = p.get("CFO/PAT")
+            lines.append(f"• {html.escape(str(p['Stock Name']))} ({html.escape(str(p['Ticker']))})"
+                         f" · {p['Tests Passed']}/7" + (f" · CFO/PAT {cfo:.1f}x" if cfo else ""))
     lines += ["", f"<i>{DISCLAIMER}</i>"]
     text = "\n".join(lines)
     if len(text) > 4000:  # Telegram limit: drop the path lines first
@@ -89,7 +97,7 @@ def main(argv=None) -> int:
         dashboard_data.add_reasons(data_date, reasons)
     except Exception as e:  # noqa: BLE001
         log.warning("Could not add reasons to dashboard: %s", e)
-    text = build_message(a.date, data_date, picks, reasons)
+    text = build_message(a.date, data_date, picks, reasons, payload.get("young_picks") or [])
 
     if a.dry_run or not os.getenv("TELEGRAM_BOT_TOKEN") or not os.getenv("TELEGRAM_CHAT_ID"):
         if not a.dry_run:

@@ -21,7 +21,8 @@ import pandas as pd
 from common import DISCLAIMER, IST, OUTPUT_DIR, load_rules, resolve, setup_logging, today_ist
 import data_sources as ds
 from screening import (TEST_COLS, apply_bank_overrides, apply_red_flags,
-                       compute_metrics, rank, screen, top_picks)
+                       compute_metrics, rank, screen, top_picks,
+                       young_picks)
 
 
 def gather(cfg, args, log) -> tuple[dict, set]:
@@ -52,7 +53,9 @@ def gather(cfg, args, log) -> tuple[dict, set]:
         if cfg["data"]["use_nse_bhavcopy"]:
             prices, _ = ds.fetch_nse_prices(session)
             for sym, rec in records.items():
-                px, prev = prices.get(sym, (None, None))
+                px, prev, series = prices.get(sym, (None, None, None))
+                if series:
+                    rec["nse_series"] = str(series).strip()
                 if px and prev:
                     rec["change_pct"] = (float(px) / float(prev) - 1) * 100
                 if px and rec.get("price"):
@@ -113,12 +116,15 @@ def main(argv=None) -> int:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUTPUT_DIR / f"{date}_results.csv", index=False)
     picks = top_picks(df, cfg)
+    young = young_picks(df, cfg)
     payload = {"date": date, "generated_at": datetime.now(IST).isoformat(timespec="seconds"),
                "universe_screened": len(df), "demo": args.demo, "disclaimer": DISCLAIMER,
-               "picks": json.loads(picks.to_json(orient="records"))}
+               "picks": json.loads(picks.to_json(orient="records")),
+               "young_picks": json.loads(young.to_json(orient="records"))}
     (OUTPUT_DIR / f"{date}_top10.json").write_text(json.dumps(payload, indent=2))
     import dashboard_data
     dashboard_data.write(df, picks, date, {
+        "young": list(young["Ticker"]),
         "generated_at": payload["generated_at"], "universe_screened": len(df), "demo": args.demo})
 
     counts = df["Final Status"].value_counts().to_dict()
