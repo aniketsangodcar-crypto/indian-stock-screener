@@ -42,3 +42,5 @@
 00:14:05 INFO Top picks: 544474, 544778, 544769, 544435, 544387, SOLARWORLD, OSWALPUMPS, GKENERGY, 544442, SRM
 00:14:05 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 00:14:05 INFO Done in 1833s
+00:14:31 WARNING LLM call failed (429 Client Error: Too Many Requests for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent); using rule-based reasons
+00:14:32 INFO Telegram message sent (10 picks)
