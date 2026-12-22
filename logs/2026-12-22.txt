@@ -1,0 +1,56 @@
+10:41:08 INFO === Indian Stock Screener run 2026-12-22 ===
+10:41:09 INFO NSE universe: 2657
+10:41:10 INFO BSE universe: 5170
+10:41:10 INFO Universe after dedupe: 5298 stocks
+10:41:10 INFO Fetching 900 stale/missing stocks from Screener.in
+10:42:18 WARNING 429 from https://www.screener.in/company/541313/, sleeping 30s
+10:43:38 INFO   progress 50/900 (ok=0 fail=50)
+10:44:05 WARNING 429 from https://www.screener.in/company/543180/, sleeping 30s
+10:44:35 WARNING GET https://www.screener.in/company/543180/ failed (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))), attempt 2
+10:45:35 WARNING 429 from https://www.screener.in/company/543388/, sleeping 30s
+10:46:05 WARNING GET https://www.screener.in/company/543388/ failed (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))), attempt 2
+10:46:50 INFO   progress 100/900 (ok=0 fail=100)
+10:46:56 WARNING 429 from https://www.screener.in/company/543571/consolidated/, sleeping 30s
+10:48:00 WARNING 429 from https://www.screener.in/company/543710/, sleeping 30s
+10:49:04 WARNING 429 from https://www.screener.in/company/543956/, sleeping 30s
+10:49:34 WARNING GET https://www.screener.in/company/543956/ failed (('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))), attempt 2
+10:50:22 WARNING 429 from https://www.screener.in/company/544212/, sleeping 30s
+10:51:08 INFO   progress 150/900 (ok=0 fail=150)
+10:51:30 WARNING 429 from https://www.screener.in/company/544377/, sleeping 30s
+10:52:42 WARNING 429 from https://www.screener.in/company/544592/, sleeping 30s
+10:54:07 WARNING 429 from https://www.screener.in/company/544705/, sleeping 30s
+10:54:40 INFO   progress 200/900 (ok=0 fail=200)
+10:55:30 WARNING 429 from https://www.screener.in/company/544795/consolidated/, sleeping 30s
+10:56:41 WARNING 429 from https://www.screener.in/company/544892/, sleeping 30s
+10:57:40 INFO   progress 250/900 (ok=0 fail=250)
+10:58:09 WARNING 429 from https://www.screener.in/company/590103/, sleeping 30s
+10:59:13 WARNING 429 from https://www.screener.in/company/590142/, sleeping 30s
+11:00:29 WARNING 429 from https://www.screener.in/company/890228/, sleeping 30s
+11:01:13 INFO   progress 300/900 (ok=2 fail=298)
+11:03:06 INFO   progress 350/900 (ok=50 fail=300)
+11:04:52 INFO   progress 400/900 (ok=100 fail=300)
+11:06:37 INFO   progress 450/900 (ok=150 fail=300)
+11:08:22 INFO   progress 500/900 (ok=200 fail=300)
+11:10:09 INFO   progress 550/900 (ok=250 fail=300)
+11:11:54 INFO   progress 600/900 (ok=300 fail=300)
+11:13:40 INFO   progress 650/900 (ok=350 fail=300)
+11:15:26 INFO   progress 700/900 (ok=400 fail=300)
+11:17:12 INFO   progress 750/900 (ok=450 fail=300)
+11:18:58 INFO   progress 800/900 (ok=500 fail=300)
+11:20:43 INFO   progress 850/900 (ok=550 fail=300)
+11:22:29 INFO   progress 900/900 (ok=600 fail=300)
+11:22:32 INFO Screener fetch done: ok=600 fail=300
+11:22:34 INFO 300 stocks not yet cached (picked up in later runs)
+11:22:34 INFO NSE bhavcopy 2026-12-22: 3479 prices
+11:22:35 INFO ASM/GSM symbols: 233
+11:22:36 INFO Screened 4998 | Green 0 | Yellow 183 | Red 4815 | flagged 576
+11:22:36 INFO   T1_Profitability pass=215
+11:22:36 INFO   T2_Valuation     pass=1189
+11:22:36 INFO   T3_Moat          pass=1095
+11:22:36 INFO   T4_Growth        pass=1057
+11:22:36 INFO   T5_BalanceSheet  pass=2924
+11:22:36 INFO   T6_CashFlow      pass=497
+11:22:36 INFO   T7_Safety        pass=2356
+11:22:36 INFO Top picks: MUTHOOTFIN, CHOLAHLDNG, VEEDOL, ARIES, PETRONET, ABSLAMC, CAMS, NAM-INDIA, HDFCAMC, 512221
+11:22:36 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+11:22:36 INFO Done in 2487s
