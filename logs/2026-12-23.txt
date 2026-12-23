@@ -54,3 +54,5 @@
 11:26:59 INFO Top picks: MUTHOOTFIN, CHOLAHLDNG, VEEDOL, ARIES, PETRONET, ABSLAMC, CAMS, NAM-INDIA, HDFCAMC, 512221
 11:26:59 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 11:26:59 INFO Done in 2510s
+11:27:57 WARNING LLM call failed (503 Server Error: Service Unavailable for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent); using rule-based reasons
+11:27:58 INFO Telegram message sent (10 picks)
