@@ -1,0 +1,22 @@
+name: Export cache (one-off for the merge)
+on:
+  push:
+    branches: [export-cache]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: fundamentals-0
+          restore-keys: fundamentals-
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          rm -rf out; mkdir out; cp -r data/cache out/ ; du -sh out; find out | wc -l
+          tar -cJf cache.tar.xz -C out . ; ls -la cache.tar.xz
+          git add -f cache.tar.xz; git commit -qm "cache export"; git push
