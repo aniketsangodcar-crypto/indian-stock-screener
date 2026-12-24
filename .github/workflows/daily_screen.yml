@@ -20,6 +20,7 @@ on:
         default: false
 
 permissions:
+  actions: write
   contents: write
   pages: write
 
@@ -36,6 +37,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      - name: Hand over to the merged repo (switches this workflow off once wave-screener can send the alerts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if curl -fsS -m 20 "https://aniketsangodcar-crypto.github.io/wave-screener/status.json" | jq -e '.alerts == true' > /dev/null; then
+            echo "wave-screener now does this job; switching this workflow off"
+            gh workflow disable "$GITHUB_WORKFLOW" -R "$GITHUB_REPOSITORY"
+            gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"
+            sleep 300
+          fi
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6
@@ -92,6 +103,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Hand over to the merged repo (switches this workflow off once wave-screener can send the alerts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if curl -fsS -m 20 "https://aniketsangodcar-crypto.github.io/wave-screener/status.json" | jq -e '.alerts == true' > /dev/null; then
+            echo "wave-screener now does this job; switching this workflow off"
+            gh workflow disable "$GITHUB_WORKFLOW" -R "$GITHUB_REPOSITORY"
+            gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"
+            sleep 300
+          fi
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref_name }}   # latest commit, including the 9:00 results

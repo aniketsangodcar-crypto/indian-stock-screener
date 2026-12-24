@@ -1,3 +1,5 @@
+> **Moved.** This tool now lives in [wave-screener](https://github.com/aniketsangodcar-crypto/wave-screener/tree/main/tools/value) and at https://aniketsangodcar-crypto.github.io/wave-screener/value/. This repo is kept for its history.
+
 # Indian Stock Screener (NSE + BSE)
 
 Screens ~5,000 NSE/BSE stocks every morning with a 7-test quality-and-value framework, writes the results to a Google Sheet, and posts the **Top 10 Value Picks** to Telegram with a one-line AI note per stock.
