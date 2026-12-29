@@ -54,3 +54,5 @@
 12:13:23 INFO Top picks: MUTHOOTFIN, CHOLAHLDNG, VEEDOL, ARIES, PETRONET, ABSLAMC, CAMS, HDFCAMC, NAM-INDIA, 512221
 12:13:23 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
 12:13:23 INFO Done in 2505s
+12:15:00 WARNING LLM call failed (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)); using rule-based reasons
+12:15:02 INFO Telegram message sent (10 picks)
