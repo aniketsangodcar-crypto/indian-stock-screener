@@ -14,6 +14,17 @@ def _grow(start, rate, n, noise=0.0, rnd=None):
     return out
 
 
+def _quarters(last_sales, opm, g, rnd):
+    """13 quarters ending with the latest year's run-rate, growing at about g a year."""
+    qg = (1 + g) ** 0.25
+    labels = [f"{m} {y}" for y in range(2023, 2027) for m in ("Mar", "Jun", "Sep", "Dec")][-13:]
+    sales = [round(last_sales / 4 / qg ** (12 - i) * rnd.uniform(0.97, 1.03), 2) for i in range(13)]
+    opms = [round(opm + rnd.uniform(-1, 1), 2) for _ in range(13)]
+    op = [round(sv * o / 100, 2) for sv, o in zip(sales, opms)]
+    return {"labels": labels, "sales": sales, "op_profit": op, "opm": opms,
+            "net_profit": [round(x * 0.62, 2) for x in op], "eps": []}
+
+
 def make_record(symbol, name, *, sales0=1000, g=0.18, opm=22.0, opm_drift=0.0,
                 roe=0.22, de=0.1, fcf_pos=True, pe=18, pb_mult=None, promoter=60.0,
                 financial=False, rnd=None, industry="Demo Industry", listed_years=10,
@@ -60,6 +71,8 @@ def make_record(symbol, name, *, sales0=1000, g=0.18, opm=22.0, opm_drift=0.0,
         "roce_hist": {"labels": YEARS, "values": [round(roe * 100 * 1.2, 1)] * n},
         "promoter_pct": promoter, "pledge_pct": None,
         "promoter_hist": {"labels": YEARS[-listed_years:], "values": [promoter] * listed_years},
+        "quarters": _quarters(sales[-1], opms[-1], g, rnd),
+        "dividend_yield": round(rnd.uniform(0, 2.5), 1),
         "debtor_hist": {"labels": YEARS, "values": [debtor_days] * n},
     }
 

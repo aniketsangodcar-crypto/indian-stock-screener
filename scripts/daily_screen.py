@@ -18,7 +18,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from common import DISCLAIMER, IST, OUTPUT_DIR, load_rules, resolve, setup_logging, today_ist
+from common import DISCLAIMER, IST, OUTPUT_DIR, ROOT, load_rules, resolve, setup_logging, today_ist
 import data_sources as ds
 from screening import (TEST_COLS, apply_bank_overrides, apply_red_flags,
                        compute_metrics, rank, screen, top_picks,
@@ -66,6 +66,51 @@ def gather(cfg, args, log) -> tuple[dict, set]:
 
     asm = set() if args.demo else ds.fetch_asm_gsm(cfg["red_flags"]["nse_asm_urls"])
     return records, asm
+
+
+WAVE_JSON = "https://aniketsangodcar-crypto.github.io/wave-screener/data.json"
+SNAP_EVERY_DAYS = 14          # a new multibagger list every fortnight; past lists are kept unchanged
+
+
+def wave_returns(log):
+    """{symbol: (12-month % change, start date)} from Wave Screener's split-adjusted prices."""
+    try:
+        import requests
+        d = requests.get(WAVE_JSON, timeout=60).json()
+        return {s["symbol"]: (s["t"].get("ret_12m"), s["t"].get("ret_12m_from")) for s in d.get("stocks", [])}
+    except Exception as e:  # noqa: BLE001
+        log.warning("Wave Screener returns unavailable (%s): 12-month moves left blank", e)
+        return {}
+
+
+def write_deeper(records, date, demo, log):
+    import deeper
+    from datetime import date as _d
+    out = ROOT / "docs" / "data"
+    snap_dir = out / "multibagger"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    idx_path = snap_dir / "index.json"
+    idx = json.loads(idx_path.read_text()) if idx_path.exists() else {"snapshots": []}
+    last = json.loads((snap_dir / f"{idx['snapshots'][0]}.json").read_text()) if idx["snapshots"] else None
+    if demo:                                   # synthetic 12-month moves so the page can be previewed
+        import random
+        rnd = random.Random(7)
+        rets = {s: (round(rnd.uniform(-45, 120), 1), "2098-01-01") for s in records}
+    else:
+        rets = wave_returns(log)
+    page = deeper.build(records, rets, date, last)
+    page["generated_at"] = datetime.now(IST).isoformat(timespec="seconds")
+    page["demo"] = demo
+    (out / "deeper.json").write_text(json.dumps(page, separators=(",", ":"), default=str))
+    due = not last or (_d.fromisoformat(date) - _d.fromisoformat(last["date"])).days >= SNAP_EVERY_DAYS
+    if due and not demo:
+        snap = {"date": date, "symbols": [r["s"] for r in page["multibagger"]["rows"]], "rows": page["multibagger"]["rows"]}
+        (snap_dir / f"{date}.json").write_text(json.dumps(snap, separators=(",", ":"), default=str))
+        idx["snapshots"] = [date] + [d for d in idx["snapshots"] if d != date]
+        idx_path.write_text(json.dumps(idx))
+    log.info("Deeper: %d companies | multibagger %d | turnaround %d | 12m prices for %d",
+             page["coverage"]["companies"], len(page["multibagger"]["rows"]),
+             len(page["turnaround"]["rows"]), page["coverage"]["with_12m_price"])
 
 
 def main(argv=None) -> int:
@@ -126,6 +171,11 @@ def main(argv=None) -> int:
     dashboard_data.write(df, picks, date, {
         "young": list(young["Ticker"]),
         "generated_at": payload["generated_at"], "universe_screened": len(df), "demo": args.demo})
+
+    try:
+        write_deeper(records, date, args.demo, log)
+    except Exception as e:  # noqa: BLE001 - the Deeper page must never stop the daily screen
+        log.warning("deeper page data failed: %s", e)
 
     counts = df["Final Status"].value_counts().to_dict()
     log.info("Screened %d | Green %d | Yellow %d | Red %d | flagged %d",

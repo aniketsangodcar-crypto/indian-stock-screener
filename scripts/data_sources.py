@@ -191,6 +191,7 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
     bs_h, bs = parse_table(soup.find(id="balance-sheet"))
     cf_h, cf = parse_table(soup.find(id="cash-flow"))
     rt_h, rt = parse_table(soup.find(id="ratios"))
+    q_h, q = parse_table(soup.find(id="quarters"))
     shp_node = soup.find(id="quarterly-shp") or soup.find(id="shareholding")
     _, shp = parse_table(shp_node)
     yshp_h, yshp = parse_table(soup.find(id="yearly-shp"))
@@ -246,7 +247,19 @@ def parse_screener_html(html: str, symbol: str) -> dict | None:
             "pbt": ann(pick(pl, "Profit before tax")),
             "net_profit": ann(pick(pl, "Net Profit")),
             "eps": ann(pick(pl, "EPS in Rs")),
+            "op_profit": ann(pick(pl, "Operating Profit", "Financing Profit")),
+            "depreciation": ann(pick(pl, "Depreciation")),
+            "payout": ann(pick(pl, "Dividend Payout")),
         },
+        "quarters": {                                  # newest last, as Screener prints them
+            "labels": q_h,
+            "sales": pick(q, "Sales", "Revenue") or [],
+            "op_profit": pick(q, "Operating Profit", "Financing Profit") or [],
+            "opm": pick(q, "OPM %", "Financing Margin %") or [],
+            "net_profit": pick(q, "Net Profit") or [],
+            "eps": pick(q, "EPS in Rs") or [],
+        },
+        "dividend_yield": top.get("Dividend Yield"),
         "ttm": {
             "sales": ttm(sales), "pbt": ttm(pick(pl, "Profit before tax")),
             "interest": ttm(pick(pl, "Interest")), "eps": ttm(pick(pl, "EPS in Rs")),
