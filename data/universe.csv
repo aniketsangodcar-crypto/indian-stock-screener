@@ -1239,6 +1239,7 @@ KAUSHALYA,Kaushalya Infrastructure Development Corporation Limited,NSE,INE234I01
 KAVDEFENCE,Kavveri Defence & Wireless Technologies Limited,NSE,INE641C01019
 KAYA,Kaya Limited,NSE,INE587G01015
 KAYNES,Kaynes Technology India Limited,NSE,INE918Z01012
+KBUILD,Krishna Buildspace Limited,NSE,INE1L6W01015
 KCP,KCP Limited,NSE,INE805C01028
 KCPSUGIND,KCP Sugar and Industries Corporation Limited,NSE,INE790B01024
 KDDL,KDDL Limited,NSE,INE291D01011
@@ -2064,6 +2065,7 @@ SCILAL,Shipping Corporation of India Land and Assets Limited,NSE,INE0PB301013
 SCODATUBES,Scoda Tubes Limited,NSE,INE090501011
 SCPL,Sheetal Cool Products Limited,NSE,INE501Y01019
 SDBL,Som Distilleries & Breweries Limited,NSE,INE480C01038
+SDE,Sagar Defence Engineering Limited,NSE,INE0H1W01021
 SEAMECLTD,Seamec Limited,NSE,INE497B01018
 SECMARK,SecMark Consultancy Limited,NSE,INE0BTM01013
 SECURKLOUD,SECUREKLOUD TECHNOLOGIES LIMITED,NSE,INE650K01021
@@ -2284,6 +2286,7 @@ SUNTV,Sun TV Network Limited,NSE,INE424H01027
 SUPERHOUSE,Superhouse Limited,NSE,INE712B01010
 SUPERSPIN,Super Spinning Mills Limited,NSE,INE662A01027
 SUPRAJIT,Suprajit Engineering Limited,NSE,INE399C01030
+SUPREET,Supreet Chemicals Limited,NSE,INE0LDS01021
 SUPREME,Supreme Holdings & Hospitality (India) Limited,NSE,INE822E01011
 SUPREMEENG,Supreme Engineering Limited,NSE,INE319Z01021
 SUPREMEIND,Supreme Industries Limited,NSE,INE195A01028
@@ -2354,7 +2357,7 @@ TBOTEK,TBO Tek Limited,NSE,INE673O01025
 TBZ,Tribhovandas Bhimji Zaveri Limited,NSE,INE760L01018
 TCC,TCC Concept Limited,NSE,INE887D01024
 TCI,Transport Corporation of India Limited,NSE,INE688A01022
-TCIEXP,TCI Express Limited,NSE,INE586V01016
+TCIEXG,TCI Express Limited,NSE,INE586V01016
 TCIFINANCE,TCI Finance Limited,NSE,INE911B01018
 TCPLPACK,TCPL Packaging Limited,NSE,INE822C01015
 TCS,Tata Consultancy Services Limited,NSE,INE467B01029
@@ -3967,7 +3970,6 @@ ZYDUSWELL,Zydus Wellness Limited,NSE,INE768C01028
 532340,Omni AXs Software Ltd,BSE,INE369B01019
 532344,Madala Holdings Ltd,BSE,INE002B01016
 532350,Padmalaya Telefilms Ltd,BSE,INE243B01016
-532354,Virgo Global Ltd,BSE,INE400B01020
 532355,Picturehouse Media Ltd,BSE,INE448B01029
 532359,Hit Kit Global Solutions Ltd,BSE,INE309B01023
 532362,Nagpur Power & Industries Ltd,BSE,INE099E01016
@@ -4296,7 +4298,7 @@ ZYDUSWELL,Zydus Wellness Limited,NSE,INE768C01028
 539691,Real Growth Corporation Ltd,BSE,INE836D01013
 539692,Interactive Financial Services Ltd,BSE,INE064T01018
 539697,Hiliks Technologies Ltd,BSE,INE966Q01010
-539724,Hypersoft Technologies Ltd,BSE,INE039D01014
+539724,Hypersoft Technologies Ltd,BSE,INE039D01022
 539760,Relicab Cable Manufacturing Ltd,BSE,INE773T01014
 539761,Vantage Knowledge Academy Ltd,BSE,INE427T01025
 539762,Modern Engineering And Projects Ltd,BSE,INE250S01015
@@ -5272,6 +5274,7 @@ ZYDUSWELL,Zydus Wellness Limited,NSE,INE768C01028
 545087,SBI MSCI INDIA ETF,BSE,INF200KB1CQ1
 545088,Invesco India Nifty IT ETF,BSE,INF205KA1DT9
 545090,Neptune Holidays Ltd,BSE,INE17CN01012
+545091,Maharaja Polyfab Ltd,BSE,INE2KOI01019
 555555,ICICI Prudential BSE Sensex ETF,BSE,INF346A01034
 590103,Nippon India ETF Nifty 50 BeES,BSE,INF204KB14I2
 590104,Nippon India ETF Nifty Next 50 Junior BeES,BSE,INF732E01045
@@ -5300,7 +5303,6 @@ ZYDUSWELL,Zydus Wellness Limited,NSE,INE768C01028
 590160,Tata Nifty 50 Exchange Traded Fund,BSE,INF277K015R5
 710058,Quint Digital Ltd,BSE,IN9641R03011
 750942,Dhanlaxmi Bank Ltd,BSE,INE680A20011
-751169,Indergiri Finance ltd,BSE,INE628F20019
 751170,Omega Ag-Seeds (Punjab) ltd,BSE,INE112B20013
 780014,Has Lifestyle Ltd,BSE,INE888Q01016
 780016,Web Element Solutions Ltd,BSE,INE562Q01017
