@@ -1,0 +1,54 @@
+11:28:46 INFO === Indian Stock Screener run 2026-12-31 ===
+11:28:46 INFO NSE universe: 2670
+11:28:48 INFO BSE universe: 5193
+11:28:48 INFO Universe after dedupe: 5322 stocks
+11:28:48 INFO Fetching 900 stale/missing stocks from Screener.in
+11:30:02 WARNING 429 from https://www.screener.in/company/541313/, sleeping 30s
+11:31:14 INFO   progress 50/900 (ok=3 fail=47)
+11:31:52 WARNING 429 from https://www.screener.in/company/543180/, sleeping 30s
+11:33:03 WARNING 429 from https://www.screener.in/company/543348/, sleeping 30s
+11:34:06 WARNING 429 from https://www.screener.in/company/543473/, sleeping 30s
+11:34:40 INFO   progress 100/900 (ok=3 fail=97)
+11:35:13 WARNING 429 from https://www.screener.in/company/543607/consolidated/, sleeping 30s
+11:36:14 WARNING 429 from https://www.screener.in/company/543819/, sleeping 30s
+11:37:16 WARNING 429 from https://www.screener.in/company/544092/, sleeping 30s
+11:38:17 INFO   progress 150/900 (ok=3 fail=147)
+11:38:25 WARNING 429 from https://www.screener.in/company/544218/, sleeping 30s
+11:39:26 WARNING 429 from https://www.screener.in/company/544385/consolidated/, sleeping 30s
+11:40:37 WARNING 429 from https://www.screener.in/company/544604/, sleeping 30s
+11:41:46 INFO   progress 200/900 (ok=3 fail=197)
+11:41:58 WARNING 429 from https://www.screener.in/company/544705/, sleeping 30s
+11:43:08 WARNING 429 from https://www.screener.in/company/544788/, sleeping 30s
+11:44:23 WARNING 429 from https://www.screener.in/company/544878/, sleeping 30s
+11:45:15 INFO   progress 250/900 (ok=3 fail=247)
+11:45:46 WARNING 429 from https://www.screener.in/company/545039/consolidated/, sleeping 30s
+11:46:46 WARNING 429 from https://www.screener.in/company/590110/, sleeping 30s
+11:47:49 WARNING 429 from https://www.screener.in/company/590152/, sleeping 30s
+11:48:46 INFO   progress 300/900 (ok=3 fail=297)
+11:50:31 INFO   progress 350/900 (ok=47 fail=303)
+11:52:18 INFO   progress 400/900 (ok=97 fail=303)
+11:54:05 INFO   progress 450/900 (ok=147 fail=303)
+11:55:50 INFO   progress 500/900 (ok=197 fail=303)
+11:57:34 INFO   progress 550/900 (ok=247 fail=303)
+11:59:21 INFO   progress 600/900 (ok=297 fail=303)
+12:01:08 INFO   progress 650/900 (ok=347 fail=303)
+12:02:53 INFO   progress 700/900 (ok=397 fail=303)
+12:04:38 INFO   progress 750/900 (ok=447 fail=303)
+12:06:25 INFO   progress 800/900 (ok=497 fail=303)
+12:08:12 INFO   progress 850/900 (ok=547 fail=303)
+12:09:58 INFO   progress 900/900 (ok=597 fail=303)
+12:10:02 INFO Screener fetch done: ok=597 fail=303
+12:10:05 INFO 303 stocks not yet cached (picked up in later runs)
+12:10:05 INFO NSE bhavcopy 2026-12-31: 3480 prices
+12:10:06 INFO ASM/GSM symbols: 229
+12:10:09 INFO Screened 5019 | Green 0 | Yellow 183 | Red 4836 | flagged 1646
+12:10:09 INFO   T1_Profitability pass=217
+12:10:09 INFO   T2_Valuation     pass=1216
+12:10:09 INFO   T3_Moat          pass=1100
+12:10:09 INFO   T4_Growth        pass=1064
+12:10:09 INFO   T5_BalanceSheet  pass=2931
+12:10:09 INFO   T6_CashFlow      pass=497
+12:10:09 INFO   T7_Safety        pass=2315
+12:10:09 INFO Top picks: MUTHOOTFIN, CHOLAHLDNG, ARIES, VEEDOL, PETRONET, ABSLAMC, CAMS, NAM-INDIA, HDFCAMC, 512221
+12:10:09 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+12:10:09 INFO Done in 2483s
