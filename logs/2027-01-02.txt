@@ -1,0 +1,20 @@
+10:45:02 INFO === Indian Stock Screener run 2027-01-02 ===
+10:45:02 INFO NSE universe: 2669
+10:45:02 INFO BSE universe: 0
+10:45:02 INFO Universe after dedupe: 2669 stocks
+10:45:02 INFO Fetching 2 stale/missing stocks from Screener.in
+10:45:08 INFO Screener fetch done: ok=0 fail=2
+10:45:10 INFO 2 stocks not yet cached (picked up in later runs)
+10:45:10 INFO NSE bhavcopy 2027-01-01: 3468 prices
+10:45:11 INFO ASM/GSM symbols: 236
+10:45:12 INFO Screened 2667 | Green 0 | Yellow 128 | Red 2539 | flagged 795
+10:45:12 INFO   T1_Profitability pass=161
+10:45:12 INFO   T2_Valuation     pass=850
+10:45:12 INFO   T3_Moat          pass=617
+10:45:12 INFO   T4_Growth        pass=602
+10:45:12 INFO   T5_BalanceSheet  pass=1608
+10:45:12 INFO   T6_CashFlow      pass=396
+10:45:12 INFO   T7_Safety        pass=1554
+10:45:12 INFO Top picks: MUTHOOTFIN, CHOLAHLDNG, ARIES, VEEDOL, PETRONET, ABSLAMC, CAMS, HDFCAMC, NAM-INDIA, ALFREDHE
+10:45:12 WARNING Google Sheets skipped (set GOOGLE_CREDENTIALS and GSHEET_ID)
+10:45:12 INFO Done in 10s
